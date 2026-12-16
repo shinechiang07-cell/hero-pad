@@ -99,6 +99,24 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
 .warnline{background:#fde0d6;color:#9a2c0f;border-radius:12px;padding:6px 12px;font-weight:800;margin-bottom:10px}
 .tabs{display:flex;gap:8px;margin:18px 0 10px;flex-wrap:wrap}
 .tabs button{border:2.5px solid var(--navy);border-radius:12px 12px 0 0;background:#fff;font-weight:900;padding:8px 16px}.tabs button.on{background:var(--navy2);color:#f6e7c1}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center;margin:10px 0 18px}
+.htxt .kicker{display:inline-block;background:var(--navy2);color:#f6e7c1;font-weight:900;border-radius:999px;padding:4px 16px;font-size:17px}
+.htxt h1{font-family:var(--serif);font-size:clamp(36px,5vw,60px);line-height:1.2;margin:14px 0 12px;color:var(--navy)}
+.htxt h1 em{font-style:normal;color:#b5541b;background:linear-gradient(transparent 62%,#f7d27a 62%)}
+.htxt p{font-size:20px;font-weight:700;color:#4b5b68;line-height:1.75;margin:0}
+.hpic{background:var(--card);border:4px solid var(--navy);border-radius:24px;box-shadow:6px 6px 0 var(--navy);padding:10px;outline:3px dashed var(--rope);outline-offset:8px}
+.hpic img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0 20px}
+.steps>div{display:flex;align-items:center;gap:12px;background:var(--card);border:3px solid var(--navy);border-radius:18px;padding:12px 16px}
+.steps b{flex:none;width:42px;height:42px;border-radius:50%;background:var(--brass);border:3px solid var(--navy);display:flex;align-items:center;justify-content:center;font-family:var(--num);font-size:24px}
+.steps span{font-weight:900;font-size:20px;display:block}.steps small{display:block;font-size:15px;color:var(--dim);font-weight:700}
+.live{position:relative;background:linear-gradient(180deg,#e3f3fa,#bfe3f1);border:4px solid var(--navy);border-radius:24px;box-shadow:6px 6px 0 var(--navy);padding:20px 26px 44px;overflow:hidden}
+.live::after{content:'';position:absolute;left:0;right:0;bottom:0;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 26'%3E%3Cpath d='M0 14 Q20 2 40 14 T80 14 T120 14 T160 14 V26 H0Z' fill='%232a7fa8' opacity='.55'/%3E%3C/svg%3E") repeat-x;background-size:160px 26px}
+.live h2{font-family:var(--serif);font-size:30px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.live .dot{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8ff0b0,#21a35a);box-shadow:0 0 0 3px rgba(33,163,90,.25)}
+.live p{font-size:19px;font-weight:800;margin:0 0 16px;color:var(--navy2)}
+.liveb{display:flex;gap:16px;flex-wrap:wrap}.liveb .big{min-width:240px;min-height:72px;font-size:26px}
+@media (max-width:900px){.hero{grid-template-columns:1fr}.hpic{max-width:420px;margin:0 auto}.steps{grid-template-columns:1fr}}
 .netwarn{position:fixed;right:14px;bottom:14px;background:var(--gold);border:2px solid var(--navy);border-radius:999px;padding:6px 14px;font-weight:800;z-index:95}
 </style>
 </head>
@@ -119,7 +137,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
    答案只存在伺服器：學生只能拿到提示和「對／不對」。老師後台的作品與答案要點開才看得到。
    連線頻率：學生每 7 秒＋隨機 0～3 秒呼叫 1 次 draw_state；老師換題時用廣播通知，學生錯開 0～1.2 秒再抓。
    ===================================================== */
-const APP_VER = '20261216f';
+const APP_VER = '20261216g';
 const SB_URL = 'https://zabwwnugehripvoysgkg.supabase.co', SB_KEY = 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false },
@@ -581,9 +599,20 @@ function route() {
     }
     return studentStart(pm[1] || '');
   }
-  $('#app').innerHTML = `<div class="card" style="max-width:640px;margin:30px auto;text-align:center"><div style="font-size:84px">🎨</div><h2 class="h">勇者畫畫猜</h2>
-    <p class="note">自己畫一張圖、自己出題（中文或英文），再讓全班看圖猜！</p>
-    <div class="bar"><button class="big sea" onclick="location.hash='#play'">🙋 學生加入</button><button class="big alt" onclick="location.hash='#teacher'">👩‍🏫 老師開房間</button></div></div>`;
+  stopAll(); $('#who').classList.add('hidden'); $('#sub').textContent = '自己畫、自己出題';
+  $('#app').innerHTML = `<section class="hero">
+    <div class="htxt"><span class="kicker">🎨 全科・看圖猜</span>
+      <h1>畫一畫、猜一猜，<br><em>全班一起出航！</em></h1>
+      <p>每個人畫一張圖、自己決定答案（中文或英文都可以）。老師一鍵隨機抽出一張放上大螢幕，系統給提示，看誰最快猜中！</p></div>
+    <div class="hpic"><img src="../img/card_draw.webp" alt=""></div></section>
+  <section class="steps">
+    <div><b>1</b><span>✏️ 畫一張圖<small>不能寫字，只能用畫的</small></span></div>
+    <div><b>2</b><span>✍️ 出題<small>選中文或英文，寫下答案</small></span></div>
+    <div><b>3</b><span>🎲 全班猜<small>看提示猜，越快分數越高</small></span></div></section>
+  <section class="live"><h2><i class="dot"></i>課堂即時遊戲</h2><p>答案只有出題的人和老師知道；大家猜的時候只會看到「中文・幾個字」或「英文・幾個字母」的提示。</p>
+    <div class="liveb"><button class="big" id="goS">🙋 學生加入</button><button class="big alt" id="goT">👩‍🏫 老師開房間</button></div></section>`;
+  $('#goS').onclick = () => location.hash = '#play';
+  $('#goT').onclick = () => location.hash = '#teacher';
 }
 window.addEventListener('hashchange', route);
 route();

@@ -69,7 +69,7 @@ footer{text-align:center;color:#9fb6c8;font-weight:700;padding-bottom:30px;font-
       <div class="pic" style="background-image:url(img/card_area.webp)"></div>
       <div class="body"><span class="tag">數學・第八單元 面積</span><h3><img src="img/ico_ruler.png" alt="">面積工坊</h3>
       <p>剪一刀變長方形、三角形複製機、釘板實驗室，還有全班即時作答。</p><span class="go">出航</span></div></a>
-    <a class="mod" href="draw/#play">
+    <a class="mod" href="draw/">
       <div class="pic" style="background-image:url(img/card_draw.webp)"></div>
       <div class="body"><span class="tag">全科・看圖猜</span><h3><img src="img/ico_palette.png" alt="">勇者畫畫猜</h3>
       <p>自己畫一張圖、自己出題（中文或英文），再讓全班看圖猜！</p><span class="go">出航</span></div></a>
@@ -91,7 +91,7 @@ footer{text-align:center;color:#9fb6c8;font-weight:700;padding-bottom:30px;font-
 /* 勇者航海學院：所有平板學習內容的總入口。面積工坊留在原網址（舊 QR code 與連結都能用）。
    老師控制台用「同一個分頁」開啟，勇者 RPG 開過來的連線（window.opener）才會保留，結算時可以一鍵發放勇者幣。
    新增一個學習內容：在 .grid 加一張 .mod 卡（插圖放 img/card_*.webp），老師控制台加一個開房間連結。 */
-const VER = '20261216f';
+const VER = '20261216g';
 document.getElementById('ft').textContent = '版本 ' + VER;
 // 學生用的平板不需要看到老師控制台：網址帶 ?teacher、從勇者 RPG 開啟，或這台開過老師房間才顯示
 const isTeacher = /[?&]teacher\b/.test(location.search) || !!window.opener || localStorage.getItem('draw-teacher') || localStorage.getItem('area-live-teacher');
