@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>勇者平板學習 — 503 PEACE HARBOR</title>
-<meta name="description" content="503 勇者平板學習：面積工坊、勇者畫畫猜，以及更多即將開放的學習冒險。">
+<title>勇者航海學院 — 503 PEACE HARBOR</title>
+<meta name="description" content="503 勇者航海學院：面積工坊、勇者畫畫猜，以及更多即將開放的學習冒險。">
 <meta name="theme-color" content="#0f2a40">
 <link rel="icon" href="img/ico_anchor.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,17 +17,15 @@ body{font-family:'Noto Sans TC',system-ui,sans-serif;color:var(--ink);background
   background-image:linear-gradient(rgba(19,49,74,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(19,49,74,.05) 1px,transparent 1px);background-size:48px 48px;
   -webkit-user-select:none;user-select:none}
 a{color:inherit;text-decoration:none}
-header{background:linear-gradient(90deg,rgba(12,30,60,.78) 0%,rgba(12,30,60,.35) 42%,rgba(12,30,60,0) 62%),url(img/banner.webp) 70% 45%/cover no-repeat,var(--navy);color:#fff8e6;padding:34px 0 46px;min-height:330px;position:relative;overflow:hidden;box-shadow:0 6px 0 -1px var(--rope)}
+header{background:linear-gradient(90deg,rgba(12,30,60,.78) 0%,rgba(12,30,60,.35) 42%,rgba(12,30,60,0) 62%),url(img/banner.webp) 70% 45%/cover no-repeat,var(--navy);color:#fff8e6;padding:44px 0 60px;min-height:300px;display:flex;align-items:center;position:relative;overflow:hidden;box-shadow:0 6px 0 -1px var(--rope)}
 header::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 26'%3E%3Cpath d='M0 14 Q20 2 40 14 T80 14 T120 14 T160 14 V26 H0Z' fill='%23efe3c6'/%3E%3C/svg%3E") repeat-x;background-size:160px 26px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+header>.wrap{width:100%}
 .head{display:flex;align-items:center;gap:18px}
 .head .logo{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4));flex:none}
 .kick{font-weight:900;letter-spacing:4px;color:#ffd36b;font-size:15px;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 h1{font-family:var(--serif);font-size:clamp(38px,6vw,66px);margin:2px 0 4px;letter-spacing:5px;line-height:1.1;text-shadow:0 3px 0 var(--navy),0 6px 14px rgba(0,0,0,.45)}
 header p{margin:0;color:#fff3d6;font-size:19px;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.6)}
-.crew{display:flex;flex-wrap:wrap;gap:2px 0;margin-top:36px;max-width:62%;padding-top:6px}
-.crew img{width:var(--pet,56px);height:var(--pet,56px);object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));animation:bob 3.2s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
 main{padding:26px 0 50px}
 .sec{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:26px;font-weight:900;margin:6px 0 16px}
 .sec img{width:34px;height:34px;object-fit:contain}
@@ -55,14 +53,13 @@ a.mod:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--navy)}
 .qr svg{width:100%;height:auto;display:block}
 .hide{display:none!important}
 footer{text-align:center;color:var(--dim);font-weight:700;padding-bottom:30px;font-size:14px}
-@media (max-width:760px){.crew{max-width:100%}header{background-position:78% 45%}.teacher{grid-template-columns:1fr}.qr{justify-self:center}.head .logo{width:64px;height:64px}}
+@media (max-width:760px){header{background-position:78% 45%}.teacher{grid-template-columns:1fr}.qr{justify-self:center}.head .logo{width:64px;height:64px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <div class="head"><img class="logo" src="img/ico_anchor.png" alt="">
-    <div><div class="kick">503 PEACE HARBOR</div><h1>勇者平板學習</h1><p>拿起平板，選一個冒險出航吧！</p></div></div>
-  <div class="crew" id="crew" aria-hidden="true"></div>
+    <div><div class="kick">503 PEACE HARBOR</div><h1>勇者航海學院</h1><p>拿起平板，選一個冒險出航吧！</p></div></div>
 </div></header>
 <main class="wrap">
   <div class="sec"><img src="img/ico_compass.png" alt="">今天的冒險</div>
@@ -84,35 +81,17 @@ footer{text-align:center;color:var(--dim);font-weight:700;padding-bottom:30px;fo
     <div><div class="sec"><img src="img/ico_captain.png" alt="">老師控制台</div><div class="tbtns">
       <a href="https://shinechiang07-cell.github.io/math5-area/#teacher"><img src="img/ico_ruler.png" alt="">面積工坊・開房間</a>
       <a href="draw/#teacher"><img src="img/ico_palette.png" alt="">勇者畫畫猜・開房間</a></div>
-      <p class="tip">從勇者 RPG 大廳的「勇者平板學習」按鈕打開時，結算可以一鍵把勇者幣發到勇者 RPG。<br>這一區學生看不到（只有從勇者 RPG 開啟、網址加 ?teacher，或這台開過老師房間才會出現）。</p></div>
+      <p class="tip">從勇者 RPG 大廳的「勇者航海學院」按鈕打開時，結算可以一鍵把勇者幣發到勇者 RPG。<br>這一區學生看不到（只有從勇者 RPG 開啟、網址加 ?teacher，或這台開過老師房間才會出現）。</p></div>
     <div class="qr"><div id="qr"></div>學生掃這裡進主頁</div>
   </section>
 </main>
 <footer id="ft"></footer>
 <script>
-/* 勇者平板學習：所有平板學習內容的總入口。面積工坊留在原網址（舊 QR code 與連結都能用）。
+/* 勇者航海學院：所有平板學習內容的總入口。面積工坊留在原網址（舊 QR code 與連結都能用）。
    老師控制台用「同一個分頁」開啟，勇者 RPG 開過來的連線（window.opener）才會保留，結算時可以一鍵發放勇者幣。
    新增一個學習內容：在 .grid 加一張 .mod 卡（插圖放 img/card_*.webp），老師控制台加一個開房間連結。 */
-const VER = '20261216d';
-const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
+const VER = '20261216e';
 document.getElementById('ft').textContent = '版本 ' + VER;
-// 寵物船員（只用寵物圖，不顯示姓名、座號）：依寬度自動縮放，全部寵物都看得到、不會被切掉
-function fitCrew() {
-  const box = document.getElementById('crew'), n = box.children.length; if (!n) return;
-  const W = box.clientWidth, rows = W / n >= 44 ? 1 : 2;   // 一排放不下（每隻小於 44px）就排兩排
-  box.style.setProperty('--pet', Math.max(40, Math.min(64, Math.floor(W / Math.ceil(n / rows)))) + 'px');
-}
-addEventListener('resize', fitCrew);
-fetch(AREA + '?r=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(html => {
-  const m = html.match(/const DEFAULT_TITLES = (\{.*?\});/s); if (!m) return;
-  const roster = JSON.parse(m[1]), seen = new Set(), box = document.getElementById('crew');
-  Object.keys(roster).sort((a, b) => a - b).forEach((k, i) => {
-    const p = roster[k] && roster[k].p; if (!p || seen.has(p)) return; seen.add(p);
-    const img = document.createElement('img'); img.src = AREA + 'pets/' + encodeURIComponent(p); img.alt = ''; img.style.animationDelay = -(i * .45 % 3.2) + 's';
-    img.onerror = () => { img.remove(); fitCrew(); }; box.appendChild(img);
-  });
-  fitCrew();
-}).catch(() => {});
 // 學生用的平板不需要看到老師控制台：網址帶 ?teacher、從勇者 RPG 開啟，或這台開過老師房間才顯示
 const isTeacher = /[?&]teacher\b/.test(location.search) || !!window.opener || localStorage.getItem('draw-teacher') || localStorage.getItem('area-live-teacher');
 if (!isTeacher) document.getElementById('teacher').classList.add('hide');

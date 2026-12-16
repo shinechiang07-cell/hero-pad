@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>勇者畫畫猜 — 503 勇者平板學習</title>
-<meta name="description" content="自己畫、自己出題，全班看圖猜中文或英文。503 勇者平板學習。">
+<title>勇者畫畫猜 — 503 勇者航海學院</title>
+<meta name="description" content="自己畫、自己出題，全班看圖猜中文或英文。503 勇者航海學院。">
 <meta name="theme-color" content="#0f2a40">
 <link rel="icon" href="../img/ico_palette.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -103,7 +103,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
 </head>
 <body>
 <div class="top">
-  <a class="chip" href="../">⚓ 勇者平板學習</a>
+  <a class="chip" href="../">⚓ 勇者航海學院</a>
   <div class="brand">🎨 勇者畫畫猜<small id="sub">自己畫、自己出題</small></div>
   <div class="sp"></div>
   <span class="chip hidden" id="who"></span>
@@ -118,7 +118,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
    答案只存在伺服器：學生只能拿到提示和「對／不對」。老師後台的作品與答案要點開才看得到。
    連線頻率：學生每 7 秒＋隨機 0～3 秒呼叫 1 次 draw_state；老師換題時用廣播通知，學生錯開 0～1.2 秒再抓。
    ===================================================== */
-const APP_VER = '20261216b';
+const APP_VER = '20261216e';
 const SB_URL = 'https://zabwwnugehripvoysgkg.supabase.co', SB_KEY = 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false },
@@ -220,7 +220,7 @@ const rwSaved = () => { try { return Object.assign({}, RW_DEF, JSON.parse(localS
 const rwCoins = (x, rank, rw) => Math.min(rw.cap, x.hits * rw.hit + (x.guessed > 0 ? rw.art : 0) + (rank <= 3 && x.score > 0 ? (rw.top[rank - 1] || 0) : 0));
 const rwWhy = (x, rank) => `勇者畫畫猜：猜對 ${x.hits} 題${x.guessed > 0 ? '、作品被 ' + x.guessed + ' 人猜中' : ''}${rank <= 3 && x.score > 0 ? '、第 ' + rank + ' 名' : ''}`;
 
-/* ---------- 一鍵加入勇者 RPG（和面積工坊同一套）：從勇者 RPG 大廳的「勇者平板學習」按鈕開啟時才連得上 ---------- */
+/* ---------- 一鍵加入勇者 RPG（和面積工坊同一套）：從勇者 RPG 大廳的「勇者航海學院」按鈕開啟時才連得上 ---------- */
 const RPG = { on: false, state: '', redraw: null };
 function rpgSend(msg) { try { if (window.opener && !window.opener.closed) { window.opener.postMessage(msg, '*'); return true; } } catch (e) {} return false; }
 window.addEventListener('message', e => {
@@ -465,7 +465,7 @@ function renderTeacher() {
     app.querySelectorAll('[data-t]').forEach(b => { b.classList.toggle('on', b.dataset.t === T.tab); b.onclick = () => { T.tab = b.dataset.t; T.shownKey = ''; renderTeacher(); }; });
     const stg = $('#stage');
     if (d.phase === 'draw' || !d.cur_seat) {
-      stg.innerHTML = `<div class="card lobby"><div><div class="note">學生用平板掃 QR code，或到「勇者平板學習」按畫畫猜，輸入房間碼：</div><div class="code">${T.code}</div><div class="note" style="word-break:break-all">${esc(url)}</div></div><div class="qrbox" id="qr"></div></div>
+      stg.innerHTML = `<div class="card lobby"><div><div class="note">學生用平板掃 QR code，或到「勇者航海學院」按畫畫猜，輸入房間碼：</div><div class="code">${T.code}</div><div class="note" style="word-break:break-all">${esc(url)}</div></div><div class="qrbox" id="qr"></div></div>
         <div class="card" style="margin-top:14px"><h2 class="h">🎨 作畫中 <small class="note">已加入 <b id="nj">${joined}</b> 人・已交 <b id="ns">${sub}</b> 人</small></h2><div class="hgrid" id="prog"></div>
         <div class="bar"><button class="big" id="pick">🎲 隨機抽一張開始猜！</button></div><p class="note" id="leftn"></p></div>`;
       try { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'; s.onload = () => { const q = qrcode(0, 'M'); q.addData(url); q.make(); $('#qr') && ($('#qr').innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true })); }; document.head.appendChild(s); } catch (e) {}
@@ -551,7 +551,7 @@ async function openReward() {
       <p class="note">每猜對 1 題 ＋${rw.hit}、作品被猜中 ＋${rw.art}、前三名 ＋${rw.top.join('／')}，每人最多 ${rw.cap} 枚　共 <b>${total}</b> 枚</p>
       <div class="hgrid">${items.map((it, i) => `<div class="hcard ${it.coins ? 'ok' : ''}"><span class="hseat">${it.seat}</span>${petImg((T.d.titles || {})[it.seat])}<div class="hrib">${esc(it.nick || '')}</div><div class="hst">${i < 3 ? ['🥇', '🥈', '🥉'][i] : ''} ${it.score} 分・🪙 +${it.coins}</div></div>`).join('')}</div>
       ${RPG.on ? `<button class="big" id="rwRpg" style="margin-top:14px;width:100%" ${total ? '' : 'disabled'}>🪙 一鍵加入勇者RPG（共 ${total} 枚）</button>${RPG_MSG[RPG.state] ? `<div class="fb ${RPG_MSG[RPG.state][0]}">${RPG_MSG[RPG.state][1]}</div>` : ''}`
-        : `<div class="fb info" style="margin-top:14px">想要一鍵加入，請從勇者 RPG 大廳的「勇者平板學習」按鈕開啟（勇者 RPG 不要關掉）。現在可以先下載獎勵檔。</div>`}
+        : `<div class="fb info" style="margin-top:14px">想要一鍵加入，請從勇者 RPG 大廳的「勇者航海學院」按鈕開啟（勇者 RPG 不要關掉）。現在可以先下載獎勵檔。</div>`}
       <button class="big ${RPG.on ? 'alt' : ''}" id="rwGo" style="margin-top:12px;width:100%">⬇️ 下載獎勵檔（備用）</button>
       <p class="note">備用方式：下載後打開勇者 RPG →「代幣記分板」→「📜 紀錄」→「📥 匯入面積工坊獎勵」→ 選這個檔案。同一個房間只會發一次，不會重複發。</p></div>`;
     box.querySelector('#rwx').onclick = () => { RPG.redraw = null; box.remove(); };
