@@ -1,5 +1,8 @@
 *
 !index.html
+!ico.js
 !draw/
 !draw/index.html
+!img/
+!img/*
 !.gitignore

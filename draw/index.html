@@ -6,7 +6,7 @@
 <title>勇者畫畫猜 — 503 勇者平板學習</title>
 <meta name="description" content="自己畫、自己出題，全班看圖猜中文或英文。503 勇者平板學習。">
 <meta name="theme-color" content="#0f2a40">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%3E%3Ctext%20y=%22.9em%22%20font-size=%2290%22%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="../img/ico_palette.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -110,6 +110,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
 </div>
 <main id="app"></main>
 
+<script src="../ico.js?v=20261216c"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* =====================================================
@@ -117,7 +118,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
    答案只存在伺服器：學生只能拿到提示和「對／不對」。老師後台的作品與答案要點開才看得到。
    連線頻率：學生每 7 秒＋隨機 0～3 秒呼叫 1 次 draw_state；老師換題時用廣播通知，學生錯開 0～1.2 秒再抓。
    ===================================================== */
-const APP_VER = '20261216a';
+const APP_VER = '20261216b';
 const SB_URL = 'https://zabwwnugehripvoysgkg.supabase.co', SB_KEY = 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false },
@@ -333,7 +334,7 @@ function renderStudent() {
   } else if (st.my_tries >= 5) {
     side.innerHTML = `<div class="fb bad">5 次機會用完了，等老師公布答案吧！</div>`;
   } else {
-    side.innerHTML = `<input class="ans" id="gs" maxlength="20" placeholder="${st.hint && st.hint.lang === 'en' ? '輸入英文單字' : '輸入中文'}" autocomplete="off" autocapitalize="off" spellcheck="false">
+    side.innerHTML = `<input class="ans" data-noico id="gs" maxlength="20" placeholder="${st.hint && st.hint.lang === 'en' ? '輸入英文單字' : '輸入中文'}" autocomplete="off" autocapitalize="off" spellcheck="false">
       <div class="err" id="gerr"></div><button class="big sea" id="gsend" style="width:100%">📮 送出答案</button><p class="note" id="tleft">還有 ${5 - st.my_tries} 次機會</p>`;
     const inp = $('#gs'), btn = $('#gsend');
     const send = async () => {
@@ -348,7 +349,8 @@ function renderStudent() {
     };
     btn.onclick = send; inp.onkeydown = e => { if (e.key === 'Enter') send(); };
   }
-  if (st.mywork && !mine) side.insertAdjacentHTML('beforeend', `<button class="tool" id="edit" style="margin-top:12px">✏️ 修改我的作品</button>`);
+  if (!mine) side.insertAdjacentHTML('beforeend', st.mywork ? `<button class="tool" id="edit" style="margin-top:12px">✏️ 修改我的作品</button>`
+    : `<div class="fb info" style="margin-top:12px">你還沒有交作品喔！<br><button class="big" id="edit" style="margin-top:8px;width:100%">🎨 畫我的作品</button></div>`);
   const ed = $('#edit'); if (ed) ed.onclick = () => { S.editing = true; S.shown = ''; renderStudent(); };
 }
 function waitScreen(title, msg, canEdit) {
