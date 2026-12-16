@@ -25,8 +25,8 @@ header::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:26p
 .kick{font-weight:900;letter-spacing:4px;color:#ffd36b;font-size:15px;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 h1{font-family:var(--serif);font-size:clamp(38px,6vw,66px);margin:2px 0 4px;letter-spacing:5px;line-height:1.1;text-shadow:0 3px 0 var(--navy),0 6px 14px rgba(0,0,0,.45)}
 header p{margin:0;color:#fff3d6;font-size:19px;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.6)}
-.crew{display:flex;gap:2px;margin-top:44px;height:64px;max-width:62%;overflow:hidden;flex-wrap:wrap;justify-content:flex-start}
-.crew img{width:56px;height:56px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));animation:bob 3.2s ease-in-out infinite}
+.crew{display:flex;flex-wrap:wrap;gap:2px 0;margin-top:36px;max-width:62%;padding-top:6px}
+.crew img{width:var(--pet,56px);height:var(--pet,56px);object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));animation:bob 3.2s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
 main{padding:26px 0 50px}
 .sec{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:26px;font-weight:900;margin:6px 0 16px}
@@ -93,18 +93,25 @@ footer{text-align:center;color:var(--dim);font-weight:700;padding-bottom:30px;fo
 /* 勇者平板學習：所有平板學習內容的總入口。面積工坊留在原網址（舊 QR code 與連結都能用）。
    老師控制台用「同一個分頁」開啟，勇者 RPG 開過來的連線（window.opener）才會保留，結算時可以一鍵發放勇者幣。
    新增一個學習內容：在 .grid 加一張 .mod 卡（插圖放 img/card_*.webp），老師控制台加一個開房間連結。 */
-const VER = '20261216c';
+const VER = '20261216d';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 document.getElementById('ft').textContent = '版本 ' + VER;
-// 寵物船員（只用寵物圖，不顯示姓名、座號）
+// 寵物船員（只用寵物圖，不顯示姓名、座號）：依寬度自動縮放，全部寵物都看得到、不會被切掉
+function fitCrew() {
+  const box = document.getElementById('crew'), n = box.children.length; if (!n) return;
+  const W = box.clientWidth, rows = W / n >= 44 ? 1 : 2;   // 一排放不下（每隻小於 44px）就排兩排
+  box.style.setProperty('--pet', Math.max(40, Math.min(64, Math.floor(W / Math.ceil(n / rows)))) + 'px');
+}
+addEventListener('resize', fitCrew);
 fetch(AREA + '?r=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(html => {
   const m = html.match(/const DEFAULT_TITLES = (\{.*?\});/s); if (!m) return;
   const roster = JSON.parse(m[1]), seen = new Set(), box = document.getElementById('crew');
   Object.keys(roster).sort((a, b) => a - b).forEach((k, i) => {
     const p = roster[k] && roster[k].p; if (!p || seen.has(p)) return; seen.add(p);
     const img = document.createElement('img'); img.src = AREA + 'pets/' + encodeURIComponent(p); img.alt = ''; img.style.animationDelay = -(i * .45 % 3.2) + 's';
-    img.onerror = () => img.remove(); box.appendChild(img);
+    img.onerror = () => { img.remove(); fitCrew(); }; box.appendChild(img);
   });
+  fitCrew();
 }).catch(() => {});
 // 學生用的平板不需要看到老師控制台：網址帶 ?teacher、從勇者 RPG 開啟，或這台開過老師房間才顯示
 const isTeacher = /[?&]teacher\b/.test(location.search) || !!window.opener || localStorage.getItem('draw-teacher') || localStorage.getItem('area-live-teacher');
