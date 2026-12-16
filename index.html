@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>勇者平板學習 — 503 PEACE HARBOR</title>
+<meta name="description" content="503 勇者平板學習：面積工坊、勇者畫畫猜，以及更多即將開放的學習冒險。">
+<meta name="theme-color" content="#0f2a40">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%3E%3Ctext%20y=%22.9em%22%20font-size=%2290%22%3E%E2%9A%93%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#efe3c6;--card:#fffaf0;--ink:#13314a;--navy:#0f2a40;--navy2:#173f5f;--sea:#2a7fa8;--teal:#1d8a9a;--brass:#d9a441;--rope:#b88a4a;--dim:#5d6c79;--serif:'Noto Serif TC','Noto Sans TC',serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:'Noto Sans TC',system-ui,sans-serif;color:var(--ink);background:var(--paper);
+  background-image:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.6),transparent 60%),linear-gradient(rgba(19,49,74,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(19,49,74,.05) 1px,transparent 1px);
+  background-size:auto,48px 48px,48px 48px;-webkit-user-select:none;user-select:none}
+a{color:inherit;text-decoration:none}
+header{background:linear-gradient(180deg,var(--navy2),var(--navy));color:#f6e7c1;padding:26px 20px 34px;position:relative;overflow:hidden;box-shadow:0 6px 0 -1px var(--rope)}
+header::after{content:'';position:absolute;left:0;right:0;bottom:-2px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 26'%3E%3Cpath d='M0 14 Q20 2 40 14 T80 14 T120 14 T160 14 V26 H0Z' fill='%232a7fa8' opacity='.5'/%3E%3C/svg%3E") repeat-x;background-size:160px 26px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.kick{display:inline-block;font-weight:900;letter-spacing:3px;color:var(--brass);font-size:15px}
+h1{font-family:var(--serif);font-size:clamp(38px,6vw,64px);margin:6px 0 4px;letter-spacing:3px}
+header p{margin:0;color:#c9dbe8;font-size:18px;font-weight:700}
+.crew{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px;min-height:58px}
+.crew img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+main{padding:30px 0 60px}
+h2{font-family:var(--serif);font-size:26px;margin:8px 0 16px}
+h2::before{content:'⚓ ';color:var(--teal)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.mod{display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,#fffdf6,#f8eedb);border:3px solid var(--navy);border-radius:22px;box-shadow:6px 6px 0 var(--navy);padding:20px;position:relative;min-height:220px;transition:transform .12s}
+.mod:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--navy)}
+.mod .ic{font-size:58px;line-height:1}
+.mod h3{font-family:var(--serif);font-size:28px;margin:4px 0 0}
+.mod p{margin:0;color:var(--dim);font-weight:700;font-size:17px;line-height:1.6}
+.mod .tag{position:absolute;top:-14px;left:16px;background:var(--navy2);color:#f6e7c1;font-weight:900;font-size:14px;border-radius:4px 14px 14px 4px;padding:2px 14px}
+.mod .go{margin-top:auto;align-self:flex-start;background:linear-gradient(180deg,#f7d27a,var(--brass));border:3px solid var(--navy);border-radius:14px;padding:8px 18px;font-weight:900;font-size:19px;box-shadow:3px 3px 0 var(--navy)}
+.mod.soon{opacity:.6;border-style:dashed;box-shadow:none}
+.teacher{margin-top:34px;background:var(--navy2);color:#f6e7c1;border-radius:22px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.teacher h2{color:#f6e7c1;margin:0 0 10px}.teacher h2::before{content:'👩‍🏫 '}
+.tbtns{display:flex;flex-wrap:wrap;gap:12px}
+.tbtns a{background:#f6e7c1;color:var(--navy);border:3px solid #f6e7c1;border-radius:14px;padding:10px 18px;font-weight:900;font-size:18px}
+.qr{width:170px;background:#fff;border-radius:14px;padding:8px;text-align:center;color:var(--navy);font-weight:800;font-size:13px}
+.qr svg{width:100%;height:auto;display:block}
+.hide{display:none!important}
+footer{text-align:center;color:var(--dim);font-weight:700;padding-bottom:30px}
+@media (max-width:760px){.teacher{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="kick">503 PEACE HARBOR</span>
+  <h1>⚓ 勇者平板學習</h1>
+  <p>拿起平板，選一個冒險出航吧！</p>
+  <div class="crew" id="crew"></div>
+</div></header>
+<main class="wrap">
+  <h2>今天的冒險</h2>
+  <div class="grid">
+    <a class="mod" id="m-area" href="https://shinechiang07-cell.github.io/math5-area/"><span class="tag">數學・第八單元</span><div class="ic">📐</div><h3>面積工坊</h3>
+      <p>剪一刀變長方形、三角形複製機、釘板實驗室，還有全班即時作答。</p><span class="go">出航 →</span></a>
+    <a class="mod" id="m-draw" href="draw/#play"><span class="tag">全科・看圖猜</span><div class="ic">🎨</div><h3>勇者畫畫猜</h3>
+      <p>自己畫一張圖、自己出題（中文或英文），再讓全班看圖猜！</p><span class="go">出航 →</span></a>
+    <div class="mod soon"><span class="tag">準備中</span><div class="ic">🧭</div><h3>新的冒險</h3><p>更多學習關卡即將開放，敬請期待！</p></div>
+  </div>
+  <section class="teacher" id="teacher">
+    <div><h2>老師控制台</h2><div class="tbtns">
+      <a id="t-area" href="https://shinechiang07-cell.github.io/math5-area/#teacher">📐 面積工坊・開房間</a>
+      <a id="t-draw" href="draw/#teacher">🎨 勇者畫畫猜・開房間</a></div>
+      <p style="margin:12px 0 0;color:#c9dbe8;font-weight:700">從勇者 RPG 大廳的「勇者平板學習」按鈕打開時，結算可以一鍵把勇者幣發到勇者 RPG。</p></div>
+    <div class="qr"><div id="qr"></div>學生掃這裡進主頁</div>
+  </section>
+</main>
+<footer id="ft"></footer>
+<script>
+/* 勇者平板學習：所有平板學習內容的總入口。面積工坊留在原網址（舊 QR code 與勇者 RPG 按鈕都能用）。
+   老師控制台用「同一個分頁」開啟，勇者 RPG 開過來的連線（window.opener）才會保留，結算時可以一鍵發放勇者幣。 */
+const VER = '20261216a';
+const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
+document.getElementById('ft').textContent = '版本 ' + VER;
+// 寵物船員遊行（只用寵物圖，不顯示姓名）
+fetch(AREA + '?r=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(html => {
+  const m = html.match(/const DEFAULT_TITLES = (\{.*?\});/s); if (!m) return;
+  const roster = JSON.parse(m[1]), seen = new Set(), box = document.getElementById('crew');
+  Object.keys(roster).sort((a, b) => a - b).forEach((k, i) => {
+    const p = roster[k] && roster[k].p; if (!p || seen.has(p)) return; seen.add(p);
+    const img = document.createElement('img'); img.src = AREA + 'pets/' + encodeURIComponent(p); img.alt = ''; img.style.animationDelay = (i % 7) * .35 + 's';
+    img.onerror = () => img.remove(); box.appendChild(img);
+  });
+}).catch(() => {});
+// QR code（主頁網址）
+const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+s.onload = () => { const q = qrcode(0, 'M'); q.addData(location.origin + location.pathname); q.make(); document.getElementById('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 1, scalable: true }); };
+document.head.appendChild(s);
+// 學生用的平板不需要看到老師控制台：網址帶 ?teacher 或從勇者 RPG 開啟時才顯示
+const isTeacher = /[?&]teacher\b/.test(location.search) || !!window.opener || localStorage.getItem('draw-teacher') || localStorage.getItem('area-live-teacher');
+if (!isTeacher) document.getElementById('teacher').classList.add('hide');
+</script>
+</body>
+</html>
