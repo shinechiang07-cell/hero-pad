@@ -164,7 +164,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
    答案只存在伺服器：學生只能拿到提示和「對／不對」。老師後台的作品與答案要點開才看得到。
    連線頻率：學生每 7 秒＋隨機 0～3 秒呼叫 1 次 draw_state；老師換題時用廣播通知，學生錯開 0～1.2 秒再抓。
    ===================================================== */
-const APP_VER = '20261216p';
+const APP_VER = '20261216q';
 const SB_URL = 'https://zabwwnugehripvoysgkg.supabase.co', SB_KEY = 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false },
@@ -589,12 +589,11 @@ function renderTeacher() {
         <div class="card" style="margin-bottom:12px"><div class="note">出題小畫家</div><div style="display:flex;align-items:center;gap:10px">${petImg((d.titles || {})[d.cur_seat]).replace('hpet', 'hpet" style="width:56px;height:56px;margin:0')}<b style="font-size:26px">${d.cur_seat} 號 ${esc(nameOf(d.cur_seat))}</b></div></div>
         ${rv ? `<div class="answer">${esc(d.answer)}</div>` : `<div class="hintbox ${h.lang}"><div class="lab">💡 ${esc(hintLab(h))}</div><div class="pat">${esc(h.pattern || '')}</div></div>`}
         <div style="margin-top:10px;font-weight:900">✅ 已猜對 <span id="okn">${d.correct.length}</span> / ${Math.max(0, joined - 1)} 人</div>${rv ? `<div class="bhead">🏆 即時排行榜</div><div id="lbx"><p class="note">讀取中……</p></div>` : `<div class="okchips" id="oks"></div>`}<div id="wr"></div>
-        <div class="bar">${rv ? `<button class="big" id="next">🎲 隨機抽下一張</button>` : `<button class="big alt" id="hint" ${h.lang !== 'en' || d.hint_level >= 3 ? 'disabled' : ''}>💡 ${h.lang === 'en' ? '再給提示' : '中文只提示字數'}</button><button class="big" id="reveal">📢 公布答案</button>`}</div>
+        <div class="bar">${rv ? `<button class="big" id="next">🎲 隨機抽下一張</button>` : `<button class="big" id="reveal" style="flex:1">📢 公布答案</button>`}</div>
         <button class="tool" id="backdraw">🎨 回到作畫畫面</button></div></div>`;
       const cv = newCanvas(); $('#scr').appendChild(cv);
       if (T.replayed !== d.round) { T.replayed = d.round; replay(cv, T.ink, 5000); } else renderInk(cv, T.ink);
       $('#rp').onclick = () => replay(cv, T.ink, 5000);
-      const hb = $('#hint'); if (hb) hb.onclick = () => act('draw_ctl', { p_action: 'hint' });
       const rb = $('#reveal'); if (rb) rb.onclick = () => act('draw_ctl', { p_action: 'reveal' });
       const nb = $('#next'); if (nb) nb.onclick = () => pickNext();
       if (rv) rpc('draw_summary', { p_code: T.code, p_key: T.key }).then(sm => { const x = $('#lbx'); if (x && sm) x.innerHTML = boardHTML(sm.list, d.titles, 8); });
