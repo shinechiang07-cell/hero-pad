@@ -120,6 +120,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
 .live p{font-size:19px;font-weight:800;margin:0 0 16px;color:var(--navy2)}
 .liveb{display:flex;gap:16px;flex-wrap:wrap}.liveb .big{min-width:240px;min-height:72px;font-size:26px}
 @media (max-width:900px){.hero{grid-template-columns:1fr}.hpic{max-width:420px;margin:0 auto}.steps{grid-template-columns:1fr}}
+.stat{background:#fff3d6;color:var(--navy);border-radius:999px;padding:1px 10px;margin-left:6px;font-size:15px;white-space:nowrap}.stat b{font-family:var(--num);font-size:18px;color:#b5541b}
 .roomtag{background:var(--navy);color:#f6e7c1;border-radius:999px;padding:1px 10px;font-size:14px;margin-right:4px}
 .openrooms{margin-top:18px;position:relative;z-index:1}
 .card .openrooms{margin:6px 0 12px}
@@ -147,7 +148,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
    答案只存在伺服器：學生只能拿到提示和「對／不對」。老師後台的作品與答案要點開才看得到。
    連線頻率：學生每 7 秒＋隨機 0～3 秒呼叫 1 次 draw_state；老師換題時用廣播通知，學生錯開 0～1.2 秒再抓。
    ===================================================== */
-const APP_VER = '20261216j';
+const APP_VER = '20261216l';
 const SB_URL = 'https://zabwwnugehripvoysgkg.supabase.co', SB_KEY = 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false },
@@ -314,7 +315,7 @@ async function join(code, seat, nick, roster, force) {
 function studentLoop() {
   stopAll();
   const who = $('#who'); who.classList.remove('hidden');
-  who.innerHTML = `<span class="roomtag">房間 ${S.code}</span>${petImg(S.roster[S.seat]).replace('class="hpet', 'class="hpet" style="width:26px;height:26px;margin:0" data-x="')}${S.seat} 號 ${esc(PERSONA[S.seat] || S.nick)}　⭐ <b id="myscore">0</b>`;
+  who.innerHTML = `<span class="roomtag">房間 ${S.code}</span>${petImg(S.roster[S.seat]).replace('class="hpet', 'class="hpet" style="width:26px;height:26px;margin:0" data-x="')}${S.seat} 號 ${esc(PERSONA[S.seat] || S.nick)}　<span class="stat">答對 <b id="myhits">0</b> 題</span><span class="stat">⭐ <b id="myscore">0</b> 分</span>`;
   chan = sb.channel('draw-' + S.code).on('broadcast', { event: 'tick' }, () => setTimeout(studentRefresh, Math.random() * 1200)).subscribe();
   timer = setInterval(() => setTimeout(studentRefresh, Math.random() * 3000), 7000);
   studentRefresh();
@@ -326,13 +327,14 @@ async function studentRefresh() {
   if (!st.room) { localStorage.removeItem('draw-student'); toast('房間不見了'); return studentStart(''); }
   if (!st.me) { localStorage.removeItem('draw-student'); toast('老師把你移出房間了，請重新加入'); return pickCard(S.code); }
   if (st.ink) { S.ink = st.ink; S.round = st.round; }
-  S.st = st; $('#myscore') && ($('#myscore').textContent = st.score);
+  S.st = st; $('#myscore') && ($('#myscore').textContent = st.score); $('#myhits') && ($('#myhits').textContent = st.hits || 0);
   renderStudent();
 }
 function renderStudent() {
   const st = S.st, app = $('#app');
   const key = [st.phase, st.round, st.cur_seat, st.hint && st.hint.level, st.my_ok, st.answer, !!st.mywork, S.editing, st.phase === 'end'].join('|');
   if (key === S.shown) { const c = $('#cn'); if (c) c.textContent = st.correct_n; return; }
+  const typed = ($('#gs') && S.shown && S.shown.split('|')[1] == String(st.round)) ? $('#gs').value : '';   // 同一題換提示時，保留正在輸入的字
   S.shown = key;
   const meDrawing = st.phase === 'draw' || ((st.phase === 'guess' || st.phase === 'reveal') && false);
   if (S.editing || (st.phase === 'draw' && !st.mywork)) return drawScreen();
@@ -365,8 +367,8 @@ function renderStudent() {
     side.innerHTML = `<div class="fb bad">5 次機會用完了，等老師公布答案吧！</div>`;
   } else {
     side.innerHTML = `<input class="ans" data-noico id="gs" maxlength="20" placeholder="${st.hint && st.hint.lang === 'en' ? '輸入英文單字' : '輸入中文'}" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <div class="err" id="gerr"></div><button class="big sea" id="gsend" style="width:100%">📮 送出答案</button><p class="note" id="tleft">還有 ${5 - st.my_tries} 次機會</p>`;
-    const inp = $('#gs'), btn = $('#gsend');
+      <div class="err" id="gerr"></div><button class="big sea" id="gsend" style="width:100%">📮 送出答案</button><p class="note" id="tleft">還有 ${5 - st.my_tries} 次機會</p>${(st.hint && st.hint.level > 1) ? `<p class="note" style="color:#b5541b">老師已多給 ${st.hint.level - 1} 次提示，猜對少 ${2 * (st.hint.level - 1)} 分</p>` : `<p class="note">越早猜對分數越高；老師多給提示，分數會變少喔！</p>`}`;
+    const inp = $('#gs'), btn = $('#gsend'); if (typed) inp.value = typed;
     const send = async () => {
       const v = inp.value.trim(); if (!v) return;
       btn.disabled = true;
@@ -445,7 +447,7 @@ async function teacherHome() {
     <div class="card" style="max-width:760px;margin:16px auto"><h2 class="h">🪙 勇者幣（開房間前設定）</h2>
       <p style="font-size:19px;font-weight:800;line-height:2">每猜對 1 題 ＋<input id="rh" type="number" min="0" max="5" style="width:60px"> 枚　作品被猜中 ＋<input id="ra" type="number" min="0" max="10" style="width:60px"> 枚<br>
       排行榜第 1／2／3 名再 ＋<input id="r1" type="number" min="0" max="10" style="width:56px">／<input id="r2" type="number" min="0" max="10" style="width:56px">／<input id="r3" type="number" min="0" max="10" style="width:56px"> 枚　每人最多 <input id="rc" type="number" min="1" max="50" style="width:64px"> 枚</p>
-      <p class="note">學生的結算畫面會顯示一樣的枚數。遊戲分數（排行榜）另外計算：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；作品每被 1 人猜中 ＋2 分。</p></div>`;
+      <p class="note">學生的結算畫面會顯示一樣的枚數。遊戲分數（排行榜）另外計算：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；老師每多給一次提示，猜對的分數少 2 分（最少 1 分）；作品每被 1 人猜中 ＋2 分。每張圖每人可以猜 5 次。</p></div>`;
   const rw = rwSaved(), ids = { rh: 'hit', ra: 'art', rc: 'cap' };
   Object.entries(ids).forEach(([id, k]) => $('#' + id).value = rw[k]); [1, 2, 3].forEach(i => $('#r' + i).value = rw.top[i - 1]);
   const readRw = () => { const v = id => Math.max(0, Math.min(50, Math.round(+$('#' + id).value) || 0)); const o = { hit: v('rh'), art: v('ra'), top: [v('r1'), v('r2'), v('r3')], cap: Math.max(1, v('rc')) }; localStorage.setItem('draw-rw', JSON.stringify(o)); return o; };
