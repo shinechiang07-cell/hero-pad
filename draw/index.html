@@ -117,6 +117,13 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
 .live p{font-size:19px;font-weight:800;margin:0 0 16px;color:var(--navy2)}
 .liveb{display:flex;gap:16px;flex-wrap:wrap}.liveb .big{min-width:240px;min-height:72px;font-size:26px}
 @media (max-width:900px){.hero{grid-template-columns:1fr}.hpic{max-width:420px;margin:0 auto}.steps{grid-template-columns:1fr}}
+.roomtag{background:var(--navy);color:#f6e7c1;border-radius:999px;padding:1px 10px;font-size:14px;margin-right:4px}
+.openrooms{margin-top:18px;position:relative;z-index:1}
+.card .openrooms{margin:6px 0 12px}
+.ortitle{font-weight:900;color:var(--navy2);margin-bottom:8px}
+.orb{display:flex;flex-wrap:wrap;gap:10px;justify-content:inherit}.orb .big{min-height:52px;font-size:20px}.orb small{margin-left:8px;font-size:15px;opacity:.85}
+.orhead{margin:16px 0 8px;font-weight:900;font-size:19px}.orhead b{font-family:var(--num);font-size:24px;color:var(--blue)}
+.hgrid.mini{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.hgrid.mini .hpet{width:58px;height:58px}.hgrid.mini .hcard{padding:6px 4px 5px}
 .netwarn{position:fixed;right:14px;bottom:14px;background:var(--gold);border:2px solid var(--navy);border-radius:999px;padding:6px 14px;font-weight:800;z-index:95}
 </style>
 </head>
@@ -137,7 +144,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
    答案只存在伺服器：學生只能拿到提示和「對／不對」。老師後台的作品與答案要點開才看得到。
    連線頻率：學生每 7 秒＋隨機 0～3 秒呼叫 1 次 draw_state；老師換題時用廣播通知，學生錯開 0～1.2 秒再抓。
    ===================================================== */
-const APP_VER = '20261216g';
+const APP_VER = '20261216h';
 const SB_URL = 'https://zabwwnugehripvoysgkg.supabase.co', SB_KEY = 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false },
@@ -264,6 +271,7 @@ function studentStart(pre) {
   const draw = (msg) => {
     app.innerHTML = `<div class="card" style="max-width:520px;margin:20px auto;text-align:center"><h2 class="h">🙋 加入畫畫猜</h2><p class="note">輸入老師給的 <b>房間碼</b></p>
       <div class="codebox">${code || '<span style="opacity:.25">____</span>'}</div>${msg ? `<div class="err">${esc(msg)}</div>` : ''}<div class="pad"></div></div>`;
+    openRoomsBox(app.querySelector('.card'), true);
     const pad = app.querySelector('.pad');
     ['7', '8', '9', '4', '5', '6', '1', '2', '3', '⌫', '0', '✓'].forEach(k => {
       const b = mk('button', k === '✓' ? 'ok' : '', k === '✓' ? '確定' : k);
@@ -303,7 +311,7 @@ async function join(code, seat, nick, roster, force) {
 function studentLoop() {
   stopAll();
   const who = $('#who'); who.classList.remove('hidden');
-  who.innerHTML = `${petImg(S.roster[S.seat]).replace('class="hpet', 'class="hpet" style="width:26px;height:26px;margin:0" data-x="')}${S.seat} 號 ${esc(PERSONA[S.seat] || S.nick)}　⭐ <b id="myscore">0</b>`;
+  who.innerHTML = `<span class="roomtag">房間 ${S.code}</span>${petImg(S.roster[S.seat]).replace('class="hpet', 'class="hpet" style="width:26px;height:26px;margin:0" data-x="')}${S.seat} 號 ${esc(PERSONA[S.seat] || S.nick)}　⭐ <b id="myscore">0</b>`;
   chan = sb.channel('draw-' + S.code).on('broadcast', { event: 'tick' }, () => setTimeout(studentRefresh, Math.random() * 1200)).subscribe();
   timer = setInterval(() => setTimeout(studentRefresh, Math.random() * 3000), 7000);
   studentRefresh();
@@ -610,9 +618,30 @@ function route() {
     <div><b>2</b><span>✍️ 出題<small>選中文或英文，寫下答案</small></span></div>
     <div><b>3</b><span>🎲 全班猜<small>看提示猜，越快分數越高</small></span></div></section>
   <section class="live"><h2><i class="dot"></i>課堂即時遊戲</h2><p>答案只有出題的人和老師知道；大家猜的時候只會看到「中文・幾個字」或「英文・幾個字母」的提示。</p>
-    <div class="liveb"><button class="big" id="goS">🙋 學生加入</button><button class="big alt" id="goT">👩‍🏫 老師開房間</button></div></section>`;
+    <div class="liveb"><button class="big" id="goS">🙋 學生加入</button><button class="big alt" id="goT">👩‍🏫 老師開房間</button></div>
+    <div id="openbox"></div></section>`;
   $('#goS').onclick = () => location.hash = '#play';
   $('#goT').onclick = () => location.hash = '#teacher';
+  const box = $('#openbox'), tick = () => { if (box.isConnected) openRoomsBox(box, false); };
+  tick(); timer = setInterval(() => setTimeout(tick, Math.random() * 4000), 20000);   // 首頁每 20 秒更新一次已加入名單
+}
+/* 目前開放的房間（最近 4 小時、還沒結束）：學生跳出後不用記房間碼，點一下就能回去 */
+async function openRoomsBox(host, compact) {
+  const d = await rpc('draw_open_rooms', {}); if (!d || !host.isConnected) return;
+  let el = host.querySelector('.openrooms'); if (!el) { el = mk('div', 'openrooms'); compact ? host.insertBefore(el, host.querySelector('.codebox')) : host.appendChild(el); }
+  const saved = JSON.parse(localStorage.getItem('draw-student') || 'null'), rooms = d.rooms || [], top = d.top;
+  const mine = saved && rooms.some(r => r.code === saved.code) ? saved : null;
+  if (!rooms.length) { el.innerHTML = compact ? '' : '<p class="note" style="margin-top:16px">目前沒有開放的房間，等老師開房間喔！</p>'; return; }
+  const btns = `<div class="orb">${mine ? `<button class="big sea" data-c="${mine.code}">回到房間 ${mine.code}（${mine.seat} 號）</button>` : ''}${rooms.filter(r => !mine || r.code !== mine.code).map(r => `<button class="big ${mine ? 'alt' : 'sea'}" data-c="${r.code}">加入房間 ${r.code}<small>${r.n} 人</small></button>`).join('')}</div>`;
+  let list = '';
+  if (!compact && top) {
+    const T0 = top.titles || {}, seats = top.seats || [];
+    list = `<div class="orhead">房間 <b>${top.code}</b>・已加入 <b>${seats.length}</b> 人</div><div class="hgrid mini">${seats.map(n => `<div class="hcard done"><span class="hseat">${n}</span>${petImg(T0[n])}${pName(n)}<div class="hrib">${esc(rT(T0[n])) || '　'}</div></div>`).join('') || '<p class="note">還沒有人加入</p>'}</div>`;
+  }
+  const html = `<div class="ortitle">目前開放的房間</div>${btns}${list}`;
+  if (el._h === html) return;   // 名單沒變就不重畫（寵物圖不會閃）
+  el._h = html; el.innerHTML = html;
+  el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { location.hash = '#play=' + b.dataset.c; });
 }
 window.addEventListener('hashchange', route);
 route();
