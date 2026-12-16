@@ -80,8 +80,9 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
 .hintbox.zh .pat{letter-spacing:10px}
 .answer{font-size:46px;font-weight:900;color:var(--green);text-align:center;margin:8px 0}
 .okchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.okchips span{background:#e6f7e9;border:2px solid #3aa864;border-radius:999px;padding:3px 12px;font-weight:900;display:inline-flex;align-items:center;gap:5px}
-.okchips img{width:24px;height:24px;object-fit:contain}
+.okchips span{background:#e6f7e9;border:2px solid #3aa864;border-radius:999px;padding:4px 14px;font-weight:900;font-size:19px;display:inline-flex;align-items:center;gap:5px}
+.okchips img{width:28px;height:28px;object-fit:contain}
+.okchips small{font-size:16px;color:#14603f;background:#fff;border-radius:999px;padding:0 8px;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fb{border-radius:14px;padding:10px 14px;font-weight:900;font-size:20px;margin:10px 0}
 .fb.good{background:#d8f3e4;color:#14603f}.fb.bad{background:#fde0d6;color:#9a2c0f}.fb.info{background:#e5edfc;color:#1d4aa0}
 .bar{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
@@ -118,7 +119,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
    答案只存在伺服器：學生只能拿到提示和「對／不對」。老師後台的作品與答案要點開才看得到。
    連線頻率：學生每 7 秒＋隨機 0～3 秒呼叫 1 次 draw_state；老師換題時用廣播通知，學生錯開 0～1.2 秒再抓。
    ===================================================== */
-const APP_VER = '20261216e';
+const APP_VER = '20261216f';
 const SB_URL = 'https://zabwwnugehripvoysgkg.supabase.co', SB_KEY = 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false },
@@ -494,7 +495,7 @@ function renderTeacher() {
   const prog = $('#prog');
   if (prog) prog.innerHTML = d.players.map(p => `<div class="hcard ${p.submitted ? 'done' : ''}"><span class="hseat">${p.seat}</span>${petImg((d.titles || {})[p.seat])}${PERSONA[p.seat] ? `<div class="hpn">${PERSONA[p.seat]}</div>` : ''}<div class="hrib">${esc(p.nick || rT((d.titles || {})[p.seat])) || '　'}</div><div class="hst">${p.submitted ? '✅ 已交' : '✏️ 畫畫中'}</div></div>`).join('') || '<p class="note">還沒有學生加入</p>';
   const oks = $('#oks');
-  if (oks) { oks.innerHTML = d.correct.map(c => `<span>${c.rank}. ${petImg((d.titles || {})[c.seat]).replace('hpet', 'hpet" style="width:24px;height:24px;margin:0')}${c.seat} 號</span>`).join(''); $('#okn').textContent = d.correct.length; }
+  if (oks) { oks.innerHTML = d.correct.map(c => `<span>${c.rank}. ${petImg((d.titles || {})[c.seat]).replace('hpet', 'hpet" style="width:24px;height:24px;margin:0')}<b>${c.seat} 號</b><small>${esc(nameOf(c.seat))}</small></span>`).join(''); $('#okn').textContent = d.correct.length; }
   const wr = $('#wr'); if (wr && d.wrong && d.wrong.length) wr.innerHTML = `<div class="wrong">常見的猜法：${d.wrong.map(x => `<span>${esc(x.guess)} ×${x.n}</span>`).join('')}</div>`;
   renderTab();
 }
