@@ -128,6 +128,22 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
 .orb{display:flex;flex-wrap:wrap;gap:10px;justify-content:inherit}.orb .big{min-height:52px;font-size:20px}.orb small{margin-left:8px;font-size:15px;opacity:.85}
 .orhead{margin:16px 0 8px;font-weight:900;font-size:19px}.orhead b{font-family:var(--num);font-size:24px;color:var(--blue)}
 .hgrid.mini{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.hgrid.mini .hpet{width:58px;height:58px}.hgrid.mini .hcard{padding:6px 4px 5px}
+.medal{width:1.3em;height:1.3em;vertical-align:-.3em;margin-right:4px;object-fit:contain}
+.okchips small{display:inline-flex;align-items:center}.okchips small .medal{width:24px;height:24px;margin-right:3px}
+.bhead{margin:12px 0 6px;font-weight:900;font-size:20px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.bhead small{font-size:15px;color:#b5541b}
+.board{display:flex;flex-direction:column;gap:5px}
+.brow{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid #d8c8a4;border-radius:12px;padding:3px 10px;font-weight:800}
+.brow.me{border-color:#e0892b;background:#fff3d6}
+.brow .bk{flex:none;width:32px;text-align:center;font-family:var(--num);font-size:20px}.brow .bk .medal{width:30px;height:30px;margin:0;vertical-align:middle}
+.brow .bs{white-space:nowrap}.brow .bt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#14603f}
+.brow .bh{white-space:nowrap;font-size:15px;color:var(--dim)}.brow .bh b{color:var(--ink);font-size:18px}
+.brow .bp{white-space:nowrap;min-width:64px;text-align:right}.brow .bp b{font-family:var(--num);font-size:22px;color:#b5541b}
+.rulebtn{border:0;cursor:pointer;font-weight:900;font-family:inherit}
+.rules{max-width:780px}.rules ol{font-size:19px;line-height:1.75;padding-left:1.5em;margin:8px 0 14px}
+.myroom{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed #d8c8a4}.myroom span{color:var(--dim);font-weight:800;flex:1}
+.sub{margin:16px 0 4px;font-size:19px}.tool.red{color:#b3261e;border-color:#b3261e}
+.rulecard{background:var(--card);border:4px solid var(--navy);border-radius:24px;box-shadow:6px 6px 0 var(--navy);padding:16px 24px;margin:0 0 20px}
+.rulecard h2{font-family:var(--serif);font-size:28px;margin:0 0 4px}.rulecard ol{font-size:19px;line-height:1.75;margin:0;padding-left:1.5em}
 .netwarn{position:fixed;right:14px;bottom:14px;background:var(--gold);border:2px solid var(--navy);border-radius:999px;padding:6px 14px;font-weight:800;z-index:95}
 </style>
 </head>
@@ -148,7 +164,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
    答案只存在伺服器：學生只能拿到提示和「對／不對」。老師後台的作品與答案要點開才看得到。
    連線頻率：學生每 7 秒＋隨機 0～3 秒呼叫 1 次 draw_state；老師換題時用廣播通知，學生錯開 0～1.2 秒再抓。
    ===================================================== */
-const APP_VER = '20261216l';
+const APP_VER = '20261216m';
 const SB_URL = 'https://zabwwnugehripvoysgkg.supabase.co', SB_KEY = 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false },
@@ -159,6 +175,9 @@ const mk = (t, c, h) => { const d = document.createElement(t); if (c) d.classNam
 const toast = (m, ms = 2000) => { const t = mk('div', 'toast', esc(m)); document.body.appendChild(t); setTimeout(() => t.remove(), ms); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PERSONA = { 15: '帥峰船長', 16: '小峰助教' };
+const MEDAL = ['gold', 'silver', 'bronze'];
+const medal = rk => rk >= 1 && rk <= 3 ? `<img class="medal" src="../img/ico_${MEDAL[rk - 1]}.png" alt="第 ${rk} 名" draggable="false">` : '';
+const penTxt = n => n > 0 ? `已答錯 ${n} 次，猜對會少 ${2 * n} 分` : '越早猜對、答錯越少，分數越高！';
 const hintLab = h => { if (!h || !h.label) return ''; const w = String(h.pattern || '').split('　').filter(x => x.trim()).length; return h.lang === 'en' && w > 1 ? h.label.replace('・', `・${w} 個字、共 `) : h.label; };
 const rT = v => typeof v === 'string' ? v : (v && v.t) || '';
 const petImg = (v, cls = '') => v && v.p ? `<img class="hpet ${cls}" alt="" src="${AREA}pets/${encodeURIComponent(v.p)}" onerror="this.outerHTML='<div class=&quot;hpet ph ${cls}&quot;>⚓</div>'">` : `<div class="hpet ph ${cls}">⚓</div>`;
@@ -289,7 +308,7 @@ async function pickCard(code) {
   const app = $('#app'); app.innerHTML = '<p class="note">查詢中……</p>';
   const r = await rpc('draw_roster', { p_code: code });
   if (!r) { app.innerHTML = ''; return studentStart('') || toast('找不到房間 ' + code); }
-  if (r.phase === 'end') { toast('這個房間已經結束了'); return studentStart(''); }
+  if (r.phase === 'end' || r.phase === 'closed') { toast('這個房間已經結束了'); return studentStart(''); }
   const roster = r.titles || {}, taken = new Set(r.taken || []);
   const seats = Object.keys(roster).map(Number).sort((a, b) => a - b);
   if (!seats.length) for (let i = 1; i <= 30; i++) seats.push(i);
@@ -310,12 +329,36 @@ async function join(code, seat, nick, roster, force) {
   Object.assign(S, { code, seat, nick, roster, st: null, round: -1, ink: null, editing: false, shown: '' });
   localStorage.setItem('draw-student', JSON.stringify({ code, seat, nick }));
   history.replaceState(null, '', '#play=' + code);
+  if (!localStorage.getItem('draw-rules-' + code)) setTimeout(showRules, 600);
   studentLoop();
+}
+/* 即時排行榜：名次（前三名金銀銅牌）、寵物、座號、稱號、答對題數、分數 */
+function boardHTML(list, titles, max, meSeat) {
+  const T0 = titles || {};
+  return `<div class="board">${(list || []).slice(0, max).map((p, i) => `<div class="brow ${p.seat === meSeat ? 'me' : ''}"><span class="bk">${i < 3 && p.score > 0 ? medal(i + 1) : i + 1}</span>${petImg(T0[p.seat]).replace('hpet', 'hpet" style="width:36px;height:36px;margin:0')}<b class="bs">${p.seat} 號</b><span class="bt">${esc(PERSONA[p.seat] || p.nick || rT(T0[p.seat]))}</span><span class="bh">答對 <b>${p.hits || 0}</b> 題</span><span class="bp"><b>${p.score}</b> 分</span></div>`).join('') || '<p class="note">還沒有人得分</p>'}</div>`;
+}
+/* 遊戲規則：學生第一次加入房間時自動跳出，之後按右上角「規則」可以再看 */
+async function showRules() {
+  if (document.querySelector('.modal.rulesbox')) return;
+  const m = await rpc('draw_mine', { p_code: S.code, p_seat: S.seat, p_device: device() });
+  const rw = Object.assign({}, RW_DEF, (m && m.rw) || {});
+  const box = mk('div', 'modal rulesbox');
+  box.innerHTML = `<div class="in rules"><h2 class="h">💡 勇者畫畫猜・遊戲規則</h2><ol>
+    <li><b>畫一張圖</b>：只能用畫的，不可以寫字、注音或英文字母。</li>
+    <li><b>自己出題</b>：選「中文」或「英文」，寫下答案。不可以說出自己的答案喔！</li>
+    <li><b>看提示</b>：英文題會告訴你有幾個字母和<b>第一個字母</b>；中文題只告訴你<b>有幾個字</b>。</li>
+    <li><b>每張圖可以猜 5 次</b>。</li>
+    <li><b>分數</b>：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；<b>每答錯 1 次少 2 分</b>（最少 1 分）。前三位猜對的會拿到金牌、銀牌、銅牌。自己的作品每被 1 人猜中 ＋2 分。</li>
+    <li><b>勇者幣</b>：每猜對 1 題 ＋${rw.hit} 枚、作品有人猜中 ＋${rw.art} 枚、排行榜前三名再 ＋${rw.top.join('／')} 枚，每人最多 ${rw.cap} 枚。</li></ol>
+    <div class="bar"><button class="big sea" id="rok">我知道了，開始！</button></div></div>`;
+  document.body.appendChild(box);
+  box.querySelector('#rok').onclick = () => box.remove();
+  localStorage.setItem('draw-rules-' + S.code, '1');
 }
 function studentLoop() {
   stopAll();
   const who = $('#who'); who.classList.remove('hidden');
-  who.innerHTML = `<span class="roomtag">房間 ${S.code}</span>${petImg(S.roster[S.seat]).replace('class="hpet', 'class="hpet" style="width:26px;height:26px;margin:0" data-x="')}${S.seat} 號 ${esc(PERSONA[S.seat] || S.nick)}　<span class="stat">答對 <b id="myhits">0</b> 題</span><span class="stat">⭐ <b id="myscore">0</b> 分</span>`;
+  who.innerHTML = `<span class="roomtag">房間 ${S.code}</span>${petImg(S.roster[S.seat]).replace('class="hpet', 'class="hpet" style="width:26px;height:26px;margin:0" data-x="')}${S.seat} 號 ${esc(PERSONA[S.seat] || S.nick)}　<span class="stat">答對 <b id="myhits">0</b> 題</span><span class="stat">⭐ <b id="myscore">0</b> 分</span><button class="stat rulebtn" id="rulesbtn">規則</button>`; $('#rulesbtn').onclick = showRules;
   chan = sb.channel('draw-' + S.code).on('broadcast', { event: 'tick' }, () => setTimeout(studentRefresh, Math.random() * 1200)).subscribe();
   timer = setInterval(() => setTimeout(studentRefresh, Math.random() * 3000), 7000);
   studentRefresh();
@@ -324,7 +367,7 @@ async function studentRefresh() {
   if (!S.code) return;
   const st = await rpc('draw_state', { p_code: S.code, p_seat: S.seat, p_device: device(), p_round: S.round });
   if (!st) return;   // 連線失敗：下一輪再試
-  if (!st.room) { localStorage.removeItem('draw-student'); toast('房間不見了'); return studentStart(''); }
+  if (!st.room) { localStorage.removeItem('draw-student'); toast('老師已經關閉這個房間'); return studentStart(''); }
   if (!st.me) { localStorage.removeItem('draw-student'); toast('老師把你移出房間了，請重新加入'); return pickCard(S.code); }
   if (st.ink) { S.ink = st.ink; S.round = st.round; }
   S.st = st; $('#myscore') && ($('#myscore').textContent = st.score); $('#myhits') && ($('#myhits').textContent = st.hits || 0);
@@ -359,6 +402,7 @@ function renderStudent() {
   const side = $('#side');
   if (st.phase === 'reveal') {
     side.innerHTML = `<div class="answer">${esc(st.answer)}</div><div class="fb ${st.my_ok ? 'good' : mine ? 'info' : 'bad'}">${mine ? `🎨 這是你的作品！${st.correct_n} 位同學猜中` : st.my_ok ? `✅ 你答對了！第 ${st.my_rank} 位` : '這題沒猜到，沒關係！'}</div>`;
+    side.insertAdjacentHTML('beforeend', `<div class="bhead">🏆 即時排行榜${st.my_place ? `<small>你目前第 ${st.my_place} 名・答對 ${st.hits || 0} 題・${st.score} 分</small>` : ''}</div>${boardHTML(st.top, S.roster, 5, S.seat)}`);
   } else if (mine) {
     side.innerHTML = `<div class="fb info">🎨 現在全班在猜<b>你的作品</b>！<br>不可以說出答案喔～</div>`;
   } else if (st.my_ok) {
@@ -367,7 +411,7 @@ function renderStudent() {
     side.innerHTML = `<div class="fb bad">5 次機會用完了，等老師公布答案吧！</div>`;
   } else {
     side.innerHTML = `<input class="ans" data-noico id="gs" maxlength="20" placeholder="${st.hint && st.hint.lang === 'en' ? '輸入英文單字' : '輸入中文'}" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <div class="err" id="gerr"></div><button class="big sea" id="gsend" style="width:100%">📮 送出答案</button><p class="note" id="tleft">還有 ${5 - st.my_tries} 次機會</p>${(st.hint && st.hint.level > 1) ? `<p class="note" style="color:#b5541b">老師已多給 ${st.hint.level - 1} 次提示，猜對少 ${2 * (st.hint.level - 1)} 分</p>` : `<p class="note">越早猜對分數越高；老師多給提示，分數會變少喔！</p>`}`;
+      <div class="err" id="gerr"></div><button class="big sea" id="gsend" style="width:100%">📮 送出答案</button><p class="note" id="tleft">還有 ${5 - st.my_tries} 次機會</p><p class="note" id="pen" style="color:#b5541b">${penTxt(st.my_tries)}</p>`;
     const inp = $('#gs'), btn = $('#gsend'); if (typed) inp.value = typed;
     const send = async () => {
       const v = inp.value.trim(); if (!v) return;
@@ -377,7 +421,7 @@ function renderStudent() {
       if (!r) return toast('送出失敗，再按一次');
       if (!r.ok) { $('#gerr').textContent = r.why === 'phase' ? '老師已經公布答案了' : r.why === 'tries' ? '機會用完了' : '送不出去'; S.shown = ''; return studentRefresh(); }
       if (r.correct) { toast(`✅ 答對了！+${r.points || 0} 分`); S.shown = ''; studentRefresh(); }
-      else { $('#gerr').textContent = `❌ 不對喔，再想想（還有 ${r.tries_left} 次）`; inp.select(); S.st.my_tries++; const tl = $('#tleft'); if (tl) tl.textContent = `還有 ${r.tries_left} 次機會`; if (r.tries_left <= 0) { S.shown = ''; renderStudent(); } }
+      else { $('#gerr').textContent = `❌ 不對喔，再想想（還有 ${r.tries_left} 次）`; inp.select(); S.st.my_tries++; const pn = $('#pen'); if (pn) pn.textContent = penTxt(S.st.my_tries); const tl = $('#tleft'); if (tl) tl.textContent = `還有 ${r.tries_left} 次機會`; if (r.tries_left <= 0) { S.shown = ''; renderStudent(); } }
     };
     btn.onclick = send; inp.onkeydown = e => { if (e.key === 'Enter') send(); };
   }
@@ -437,17 +481,41 @@ function drawScreen() {
    ===================================================== */
 const T = { code: null, key: null, d: null, round: -1, ink: null, tab: 'works', replayed: -1 };
 function bcast() { if (chan) chan.send({ type: 'broadcast', event: 'tick', payload: {} }); }
+/* 老師這台電腦開過的房間（最多 20 間），可以回到房間或關閉 */
+const myRooms = () => { let a = []; try { a = JSON.parse(localStorage.getItem('draw-teacher-rooms') || '[]'); } catch (e) { } const s0 = JSON.parse(localStorage.getItem('draw-teacher') || 'null'); if (s0 && !a.some(x => x.code === s0.code)) a.unshift(s0); return a.slice(0, 20); };
+const saveRooms = a => localStorage.setItem('draw-teacher-rooms', JSON.stringify(a.slice(0, 20)));
+function forgetRoom(code) { saveRooms(myRooms().filter(x => x.code !== code)); const s0 = JSON.parse(localStorage.getItem('draw-teacher') || 'null'); if (s0 && s0.code === code) localStorage.removeItem('draw-teacher'); }
+async function loadMyRooms() {
+  const box = $('#myrooms'), list = myRooms(); if (!box) return; if (!list.length) { box.innerHTML = ''; return; }
+  const st = await rpc('draw_rooms_status', { p_codes: list.map(x => x.code) }); if (!st || !box.isConnected) return;
+  const by = {}; st.forEach(x => by[x.code] = x);
+  const alive = list.filter(x => by[x.code] && by[x.code].phase !== 'closed'); saveRooms(alive);
+  const s0 = JSON.parse(localStorage.getItem('draw-teacher') || 'null'); if (s0 && !alive.some(x => x.code === s0.code)) localStorage.removeItem('draw-teacher');
+  if (!alive.length) { box.innerHTML = ''; return; }
+  const PH = { draw: '作畫中', guess: '猜題中', reveal: '公布答案', end: '已結束' };
+  box.innerHTML = `<h3 class="sub">我開過的房間（這台電腦）</h3>${alive.map(x => `<div class="myroom"><b>房間 ${x.code}</b><span>${PH[by[x.code].phase] || ''}・${by[x.code].n} 人</span><button class="tool" data-go="${x.code}">回到房間</button><button class="tool red" data-close="${x.code}">🔒 關閉房間</button></div>`).join('')}
+    <p class="note">關閉後學生就進不去，也不會出現在「目前開放的房間」。勇者幣請先結算發放再關閉。</p>`;
+  box.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const x = alive.find(y => y.code === b.dataset.go); localStorage.setItem('draw-teacher', JSON.stringify(x)); teacherOpen(x.code, x.key); });
+  box.querySelectorAll('[data-close]').forEach(b => b.onclick = async () => {
+    const x = alive.find(y => y.code === b.dataset.close);
+    if (!confirm(`確定要關閉房間 ${x.code} 嗎？\n關閉後學生就進不去了。勇者幣發了嗎？`)) return;
+    const r = await rpc('draw_ctl', { p_code: x.code, p_key: x.key, p_action: 'closed' });
+    if (!r) return toast('關閉失敗，請再按一次');
+    try { const c = sb.channel('draw-' + x.code); c.subscribe(st => { if (st === 'SUBSCRIBED') { c.send({ type: 'broadcast', event: 'tick', payload: {} }); setTimeout(() => sb.removeChannel(c), 1500); } }); } catch (e) { }
+    forgetRoom(x.code); toast('已關閉房間 ' + x.code); loadMyRooms();
+  });
+}
 async function teacherHome() {
   stopAll(); $('#who').classList.add('hidden');
   const saved = JSON.parse(localStorage.getItem('draw-teacher') || 'null');
   $('#app').innerHTML = `<div class="card" style="max-width:760px;margin:20px auto"><h2 class="h">👩‍🏫 開一個畫畫猜房間</h2>
     <p class="note">學生用平板加入後，每個人畫一張圖、自己決定答案（中文或英文）。老師再一鍵隨機抽作品給全班猜。</p>
-    <div class="bar"><button class="big" id="newroom">🎨 開新房間</button>${saved ? `<button class="big alt" id="resume">↩️ 回到房間 ${esc(saved.code)}</button>` : ''}</div>
+    <div class="bar"><button class="big" id="newroom">🎨 開新房間</button></div><div id="myrooms"></div>
     <p class="note">勇者卡的稱號和寵物沿用面積工坊的名冊（座號＋稱號，不含姓名）。</p></div>
     <div class="card" style="max-width:760px;margin:16px auto"><h2 class="h">🪙 勇者幣（開房間前設定）</h2>
       <p style="font-size:19px;font-weight:800;line-height:2">每猜對 1 題 ＋<input id="rh" type="number" min="0" max="5" style="width:60px"> 枚　作品被猜中 ＋<input id="ra" type="number" min="0" max="10" style="width:60px"> 枚<br>
       排行榜第 1／2／3 名再 ＋<input id="r1" type="number" min="0" max="10" style="width:56px">／<input id="r2" type="number" min="0" max="10" style="width:56px">／<input id="r3" type="number" min="0" max="10" style="width:56px"> 枚　每人最多 <input id="rc" type="number" min="1" max="50" style="width:64px"> 枚</p>
-      <p class="note">學生的結算畫面會顯示一樣的枚數。遊戲分數（排行榜）另外計算：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；老師每多給一次提示，猜對的分數少 2 分（最少 1 分）；作品每被 1 人猜中 ＋2 分。每張圖每人可以猜 5 次。</p></div>`;
+      <p class="note">學生的結算畫面會顯示一樣的枚數。遊戲分數（排行榜）另外計算：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；每答錯 1 次少 2 分（最少 1 分）；作品每被 1 人猜中 ＋2 分。每張圖每人可以猜 5 次。英文題一開始就給第一個字母，中文題只給字數。</p></div>`;
   const rw = rwSaved(), ids = { rh: 'hit', ra: 'art', rc: 'cap' };
   Object.entries(ids).forEach(([id, k]) => $('#' + id).value = rw[k]); [1, 2, 3].forEach(i => $('#r' + i).value = rw.top[i - 1]);
   const readRw = () => { const v = id => Math.max(0, Math.min(50, Math.round(+$('#' + id).value) || 0)); const o = { hit: v('rh'), art: v('ra'), top: [v('r1'), v('r2'), v('r3')], cap: Math.max(1, v('rc')) }; localStorage.setItem('draw-rw', JSON.stringify(o)); return o; };
@@ -459,9 +527,10 @@ async function teacherHome() {
     e.target.disabled = false;
     if (!r) return toast('建立失敗，請再按一次');
     localStorage.setItem('draw-teacher', JSON.stringify({ code: r.code, key: r.key }));
+    saveRooms([{ code: r.code, key: r.key }].concat(myRooms().filter(x => x.code !== r.code)));
     teacherOpen(r.code, r.key);
   };
-  const rs = $('#resume'); if (rs) rs.onclick = () => teacherOpen(saved.code, saved.key);
+  loadMyRooms();
 }
 function teacherOpen(code, key) {
   stopAll(); Object.assign(T, { code, key, d: null, round: -1, ink: null, replayed: -1 });
@@ -506,10 +575,9 @@ function renderTeacher() {
       const h = d.hint || {}, rv = d.phase === 'reveal';
       stg.innerHTML = `<div class="stagebig"><div><div class="screen" id="scr"></div><div class="bar"><button class="tool" id="rp">▶ 重播作畫過程</button></div></div><div>
         <div class="card" style="margin-bottom:12px"><div class="note">出題小畫家</div><div style="display:flex;align-items:center;gap:10px">${petImg((d.titles || {})[d.cur_seat]).replace('hpet', 'hpet" style="width:56px;height:56px;margin:0')}<b style="font-size:26px">${d.cur_seat} 號 ${esc(nameOf(d.cur_seat))}</b></div></div>
-        <div class="hintbox ${h.lang}"><div class="lab">💡 ${esc(hintLab(h))}</div><div class="pat">${esc(h.pattern || '')}</div></div>
-        ${rv ? `<div class="answer">${esc(d.answer)}</div>` : ''}
-        <div style="margin-top:10px;font-weight:900">✅ 已猜對 <span id="okn">${d.correct.length}</span> / ${Math.max(0, joined - 1)} 人</div><div class="okchips" id="oks"></div><div id="wr"></div>
-        <div class="bar">${rv ? `<button class="big" id="next">🎲 隨機抽下一張</button>` : `<button class="big alt" id="hint" ${d.hint_level >= 3 ? 'disabled' : ''}>💡 再給提示</button><button class="big" id="reveal">📢 公布答案</button>`}</div>
+        ${rv ? `<div class="answer">${esc(d.answer)}</div>` : `<div class="hintbox ${h.lang}"><div class="lab">💡 ${esc(hintLab(h))}</div><div class="pat">${esc(h.pattern || '')}</div></div>`}
+        <div style="margin-top:10px;font-weight:900">✅ 已猜對 <span id="okn">${d.correct.length}</span> / ${Math.max(0, joined - 1)} 人</div>${rv ? `<div class="bhead">🏆 即時排行榜</div><div id="lbx"><p class="note">讀取中……</p></div>` : `<div class="okchips" id="oks"></div>`}<div id="wr"></div>
+        <div class="bar">${rv ? `<button class="big" id="next">🎲 隨機抽下一張</button>` : `<button class="big alt" id="hint" ${h.lang !== 'en' || d.hint_level >= 3 ? 'disabled' : ''}>💡 ${h.lang === 'en' ? '再給提示' : '中文只提示字數'}</button><button class="big" id="reveal">📢 公布答案</button>`}</div>
         <button class="tool" id="backdraw">🎨 回到作畫畫面</button></div></div>`;
       const cv = newCanvas(); $('#scr').appendChild(cv);
       if (T.replayed !== d.round) { T.replayed = d.round; replay(cv, T.ink, 5000); } else renderInk(cv, T.ink);
@@ -517,6 +585,7 @@ function renderTeacher() {
       const hb = $('#hint'); if (hb) hb.onclick = () => act('draw_ctl', { p_action: 'hint' });
       const rb = $('#reveal'); if (rb) rb.onclick = () => act('draw_ctl', { p_action: 'reveal' });
       const nb = $('#next'); if (nb) nb.onclick = () => pickNext();
+      if (rv) rpc('draw_summary', { p_code: T.code, p_key: T.key }).then(sm => { const x = $('#lbx'); if (x && sm) x.innerHTML = boardHTML(sm.list, d.titles, 8); });
       $('#backdraw').onclick = () => act('draw_ctl', { p_action: 'draw' });
     }
   }
@@ -526,7 +595,7 @@ function renderTeacher() {
   const prog = $('#prog');
   if (prog) prog.innerHTML = d.players.map(p => `<div class="hcard ${p.submitted ? 'done' : ''}"><span class="hseat">${p.seat}</span>${petImg((d.titles || {})[p.seat])}${PERSONA[p.seat] ? `<div class="hpn">${PERSONA[p.seat]}</div>` : ''}<div class="hrib">${esc(p.nick || rT((d.titles || {})[p.seat])) || '　'}</div><div class="hst">${p.submitted ? '✅ 已交' : '✏️ 畫畫中'}</div></div>`).join('') || '<p class="note">還沒有學生加入</p>';
   const oks = $('#oks');
-  if (oks) { oks.innerHTML = d.correct.map(c => `<span>${c.rank}. ${petImg((d.titles || {})[c.seat]).replace('hpet', 'hpet" style="width:24px;height:24px;margin:0')}<b>${c.seat} 號</b><small>${esc(nameOf(c.seat))}</small></span>`).join(''); $('#okn').textContent = d.correct.length; }
+  if (oks) { oks.innerHTML = d.correct.map(c => `<span>${c.rank > 3 ? c.rank + '. ' : ''}${petImg((d.titles || {})[c.seat]).replace('hpet', 'hpet" style="width:24px;height:24px;margin:0')}<b>${c.seat} 號</b><small>${medal(c.rank)}${esc(nameOf(c.seat))}</small></span>`).join(''); $('#okn').textContent = d.correct.length; }
   const wr = $('#wr'); if (wr && d.wrong && d.wrong.length) wr.innerHTML = `<div class="wrong">常見的猜法：${d.wrong.map(x => `<span>${esc(x.guess)} ×${x.n}</span>`).join('')}</div>`;
   renderTab();
 }
@@ -543,9 +612,16 @@ function renderTab() {
     tb.innerHTML = `<table class="lb">${L.map((p, i) => `<tr><td>${['🥇', '🥈', '🥉'][i] || i + 1}</td><td>${petImg((d.titles || {})[p.seat]).replace('hpet', 'hpet" style="width:34px;height:34px;margin:0')} ${p.seat} 號 ${esc(PERSONA[p.seat] || p.nick || rT((d.titles || {})[p.seat]))}</td><td class="n">${p.score}</td></tr>`).join('')}</table>`;
   } else {
     tb.innerHTML = `<p class="note">結束遊戲後，學生平板會顯示自己的寵物、分數、名次和勇者幣。</p>
-      <div class="bar"><button class="big red" id="endg" ${d.phase === 'end' ? 'disabled' : ''}>🏁 結束遊戲</button><button class="big" id="rw">🪙 結算並發放勇者幣</button></div>`;
+      <div class="bar"><button class="big red" id="endg" ${d.phase === 'end' ? 'disabled' : ''}>🏁 結束遊戲</button><button class="big" id="rw">🪙 結算並發放勇者幣</button><button class="big red" id="closeg">🔒 關閉房間</button></div>
+      <p class="note">關閉房間：學生就進不去，房間也不會出現在「目前開放的房間」。請先發放勇者幣再關閉。</p>`;
     $('#endg').onclick = () => { if (confirm('確定要結束遊戲嗎？學生平板會跳到結算畫面。')) act('draw_ctl', { p_action: 'end' }, '遊戲結束'); };
     $('#rw').onclick = openReward;
+    $('#closeg').onclick = async () => {
+      if (!confirm(`確定要關閉房間 ${T.code} 嗎？\n關閉後學生就進不去，房間也不會出現在開放清單。\n勇者幣請先按「結算並發放勇者幣」。`)) return;
+      const r = await rpc('draw_ctl', { p_code: T.code, p_key: T.key, p_action: 'closed' });
+      if (!r) return toast('關閉失敗，請再按一次');
+      bcast(); forgetRoom(T.code); toast('房間 ' + T.code + ' 已關閉'); setTimeout(teacherHome, 600);
+    };
   }
 }
 async function pickNext(seat) {
@@ -608,7 +684,7 @@ function route() {
   if (pm) {
     const saved = JSON.parse(localStorage.getItem('draw-student') || 'null');
     if (pm[1] && saved && saved.code === pm[1]) {
-      return rpc('draw_roster', { p_code: pm[1] }).then(r => { if (r && r.phase !== 'end' && (r.taken || []).includes(saved.seat)) { Object.assign(S, { code: saved.code, seat: saved.seat, nick: saved.nick, roster: r.titles || {}, round: -1, shown: '' }); studentLoop(); } else pickCard(pm[1]); });
+      return rpc('draw_roster', { p_code: pm[1] }).then(r => { if (r && r.phase !== 'end' && r.phase !== 'closed' && (r.taken || []).includes(saved.seat)) { Object.assign(S, { code: saved.code, seat: saved.seat, nick: saved.nick, roster: r.titles || {}, round: -1, shown: '' }); studentLoop(); } else pickCard(pm[1]); });
     }
     return studentStart(pm[1] || '');
   }
@@ -622,6 +698,13 @@ function route() {
     <div><b>1</b><span>✏️ 畫一張圖<small>不能寫字，只能用畫的</small></span></div>
     <div><b>2</b><span>✍️ 出題<small>選中文或英文，寫下答案</small></span></div>
     <div><b>3</b><span>🎲 全班猜<small>看提示猜，越快分數越高</small></span></div></section>
+  <section class="rulecard"><h2>💡 遊戲規則</h2><ol>
+    <li><b>畫一張圖</b>：只能用畫的，不可以寫字、注音或英文字母。</li>
+    <li><b>自己出題</b>：選「中文」或「英文」，寫下答案。不可以說出自己的答案喔！</li>
+    <li><b>看提示</b>：英文題會告訴你有幾個字母和<b>第一個字母</b>；中文題只告訴你<b>有幾個字</b>。</li>
+    <li><b>每張圖可以猜 5 次</b>。</li>
+    <li><b>分數</b>：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；<b>每答錯 1 次少 2 分</b>（最少 1 分）。前三位猜對的拿金牌、銀牌、銅牌。自己的作品每被 1 人猜中 ＋2 分。</li>
+    <li><b>勇者幣</b>：猜對題數、作品被猜中、排行榜前三名都有勇者幣，枚數由老師開房間時設定。</li></ol></section>
   <section class="live"><h2><i class="dot"></i>課堂即時遊戲</h2><p>答案只有出題的人和老師知道；大家猜的時候只會看到「中文・幾個字」或「英文・幾個字母」的提示。</p>
     <div class="liveb"><button class="big" id="goS">🙋 學生加入</button><button class="big alt" id="goT">👩‍🏫 老師開房間</button></div>
     <div id="openbox"></div></section>`;
