@@ -14,8 +14,9 @@
   --red:#cf4527;--green:#20865a;--blue:#1f5fbf;--dim:#5d6c79;--num:'Baloo 2','Noto Sans TC',sans-serif;--serif:'Noto Serif TC','Noto Sans TC',serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
-body{font-family:'Noto Sans TC',system-ui,sans-serif;color:var(--ink);background:var(--paper);
-  background-image:linear-gradient(rgba(19,49,74,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(19,49,74,.05) 1px,transparent 1px);background-size:48px 48px;
+/* 底圖：勇者 RPG「糖果海灘」（模糊＋淡粉白遮罩），和面積工坊的羊皮紙、主頁的夜晚港灣區分 */
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,248,252,.38),rgba(255,246,250,.62)),url(../img/bg_candy.webp) center/cover no-repeat}
+body{font-family:'Noto Sans TC',system-ui,sans-serif;color:var(--ink);background:#fde3ec;
   -webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
 input{font:inherit;-webkit-user-select:text;user-select:text}
@@ -23,6 +24,8 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 18px;background:linear-gradient(180deg,var(--navy2),var(--navy));color:#f6e7c1;box-shadow:0 5px 0 -1px var(--rope)}
 .top .brand{font-family:var(--serif);font-weight:900;font-size:22px;letter-spacing:1px}.top .brand small{font-family:'Noto Sans TC';font-size:13px;color:#a9c3d6;margin-left:8px;letter-spacing:0}
 .top .sp{flex:1}
+.chip.back{font-size:17px;padding:6px 16px 6px 12px;box-shadow:3px 3px 0 #061522}.chip.back:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #061522}
+.arr{display:inline-block;width:10px;height:10px;border-left:3.5px solid currentColor;border-bottom:3.5px solid currentColor;transform:rotate(45deg);margin:0 2px 0 4px}
 .chip{border:2.5px solid #f6e7c1;background:#f6e7c1;color:var(--navy);border-radius:999px;padding:5px 14px;font-weight:800;font-size:16px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .chip img{width:26px;height:26px;object-fit:contain}
 main{max-width:1320px;margin:0 auto;padding:16px 16px 60px}
@@ -129,7 +132,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
 </head>
 <body>
 <div class="top">
-  <a class="chip" href="../">⚓ 勇者航海學院</a>
+  <a class="chip back" href="../" title="回到勇者航海學院首頁"><b class="arr"></b>返回勇者航海學院</a>
   <div class="brand">🎨 勇者畫畫猜<small id="sub">自己畫、自己出題</small></div>
   <div class="sp"></div>
   <span class="chip hidden" id="who"></span>
@@ -144,7 +147,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
    答案只存在伺服器：學生只能拿到提示和「對／不對」。老師後台的作品與答案要點開才看得到。
    連線頻率：學生每 7 秒＋隨機 0～3 秒呼叫 1 次 draw_state；老師換題時用廣播通知，學生錯開 0～1.2 秒再抓。
    ===================================================== */
-const APP_VER = '20261216h';
+const APP_VER = '20261216j';
 const SB_URL = 'https://zabwwnugehripvoysgkg.supabase.co', SB_KEY = 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false },
