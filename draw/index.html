@@ -164,7 +164,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
    答案只存在伺服器：學生只能拿到提示和「對／不對」。老師後台的作品與答案要點開才看得到。
    連線頻率：學生每 7 秒＋隨機 0～3 秒呼叫 1 次 draw_state；老師換題時用廣播通知，學生錯開 0～1.2 秒再抓。
    ===================================================== */
-const APP_VER = '20261216o';
+const APP_VER = '20261216p';
 const SB_URL = 'https://zabwwnugehripvoysgkg.supabase.co', SB_KEY = 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false },
@@ -286,7 +286,18 @@ rpgSend({ type: 'area-lab-hello' });
    學生端
    ===================================================== */
 const S = { code: null, seat: null, nick: '', roster: {}, st: null, round: -1, ink: null, editing: false, shown: '' };
+/* 有新版就自動重新載入（只在首頁、輸入房間碼、老師開房間畫面檢查，不會在作畫或猜題中途重載）。
+   發布時同步改 APP_VER 和 draw/version.txt。 */
+async function verCheck() {
+  try {
+    const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return false;
+    const v = (await r.text()).trim(), u = new URL(location.href);
+    if (!/^[\w.-]{4,20}$/.test(v) || v === APP_VER || u.searchParams.get('v') === v) return false;
+    u.searchParams.set('v', v); location.replace(u.href); return true;
+  } catch (e) { return false; }
+}
 function studentStart(pre) {
+  verCheck();
   stopAll();
   let code = (pre || '').replace(/\D/g, '').slice(0, 4);
   if (code.length === 4) return pickCard(code);
@@ -449,7 +460,7 @@ function drawScreen() {
       <div class="err" id="err"></div>
       <button class="big" id="send" style="width:100%">📤 送出作品</button>
       ${mw ? '<button class="tool" id="cancel" style="margin-top:10px;width:100%">取消修改</button>' : ''}
-      <p class="note" style="margin-top:12px">答案只有你和老師看得到。猜題時，大家只會看到「中文・幾個字」或「英文・幾個字母」的提示。</p></div></div>`;
+      <p class="note" style="margin-top:12px">答案只有你和老師看得到。猜題時，英文題會讓大家看到有幾個字母和<b>第一個字母</b>，中文題只給<b>字數</b>。</p></div></div>`;
   const pad = drawPad($('#padhost'), saved);
   pad.onChange = () => localStorage.setItem(lk, JSON.stringify(pad.get()));
   let lang = mw ? mw.lang : null;
@@ -506,6 +517,7 @@ async function loadMyRooms() {
   });
 }
 async function teacherHome() {
+  verCheck();
   stopAll(); $('#who').classList.add('hidden');
   const saved = JSON.parse(localStorage.getItem('draw-teacher') || 'null');
   $('#app').innerHTML = `<div class="card" style="max-width:760px;margin:20px auto"><h2 class="h">👩‍🏫 開一個畫畫猜房間</h2>
@@ -692,12 +704,12 @@ function route() {
   $('#app').innerHTML = `<section class="hero">
     <div class="htxt"><span class="kicker">🎨 全科・看圖猜</span>
       <h1>畫一畫、猜一猜，<br><em>全班一起出航！</em></h1>
-      <p>每個人畫一張圖、自己決定答案（中文或英文都可以）。老師一鍵隨機抽出一張放上大螢幕，系統給提示，看誰最快猜中！</p></div>
+      <p>每個人畫一張圖、自己決定答案（中文或英文都可以）。老師一鍵隨機抽出一張放上大螢幕，英文題給第一個字母、中文題給字數，看誰最快猜中！</p></div>
     <div class="hpic"><img src="../img/card_draw.webp" alt=""></div></section>
   <section class="steps">
-    <div><b>1</b><span>✏️ 畫一張圖<small>不能寫字，只能用畫的</small></span></div>
-    <div><b>2</b><span>✍️ 出題<small>選中文或英文，寫下答案</small></span></div>
-    <div><b>3</b><span>🎲 全班猜<small>看提示猜，越快分數越高</small></span></div></section>
+    <div><b>1</b><span>✏️ 畫一張圖<small>不能寫字、注音或英文字母</small></span></div>
+    <div><b>2</b><span>✍️ 出題<small>選中文或英文，答案不可以說出來</small></span></div>
+    <div><b>3</b><span>🎲 全班猜<small>每張圖猜 5 次，越快猜中、答錯越少，分數越高</small></span></div></section>
   <section class="rulecard"><h2>💡 遊戲規則</h2><ol>
     <li><b>畫一張圖</b>：只能用畫的，不可以寫字、注音或英文字母。</li>
     <li><b>自己出題</b>：選「中文」或「英文」，寫下答案。不可以說出自己的答案喔！</li>
@@ -705,7 +717,7 @@ function route() {
     <li><b>每張圖可以猜 5 次</b>。</li>
     <li><b>分數</b>：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；<b>每答錯 1 次少 2 分</b>（最少 1 分）。前三位猜對的拿金牌、銀牌、銅牌。自己的作品每被 1 人猜中 ＋2 分。</li>
     <li><b>勇者幣</b>：每猜對 1 題 ＋2 枚、作品有人猜中 ＋2 枚、排行榜前五名再 ＋10／9／8／7／6 枚，不設上限（老師開房間時可以調整）。</li></ol></section>
-  <section class="live"><h2><i class="dot"></i>課堂即時遊戲</h2><p>答案只有出題的人和老師知道；大家猜的時候只會看到「中文・幾個字」或「英文・幾個字母」的提示。</p>
+  <section class="live"><h2><i class="dot"></i>課堂即時遊戲</h2><p>答案只有出題的人和老師知道。猜的時候，英文題會看到有幾個字母和第一個字母，中文題只看到有幾個字。每題公布答案後會顯示即時排行榜。</p>
     <div class="liveb"><button class="big" id="goS">🙋 學生加入</button><button class="big alt" id="goT">👩‍🏫 老師開房間</button></div>
     <div id="openbox"></div></section>`;
   $('#goS').onclick = () => location.hash = '#play';
@@ -732,7 +744,7 @@ async function openRoomsBox(host, compact) {
   el.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { location.hash = '#play=' + b.dataset.c; });
 }
 window.addEventListener('hashchange', route);
-route();
+verCheck(); route();
 </script>
 </body>
 </html>

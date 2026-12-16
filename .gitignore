@@ -6,3 +6,5 @@
 !img/
 !img/*
 !.gitignore
+!version.txt
+!draw/version.txt
