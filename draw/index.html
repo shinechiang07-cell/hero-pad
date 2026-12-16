@@ -164,7 +164,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
    答案只存在伺服器：學生只能拿到提示和「對／不對」。老師後台的作品與答案要點開才看得到。
    連線頻率：學生每 7 秒＋隨機 0～3 秒呼叫 1 次 draw_state；老師換題時用廣播通知，學生錯開 0～1.2 秒再抓。
    ===================================================== */
-const APP_VER = '20261216m';
+const APP_VER = '20261216n';
 const SB_URL = 'https://zabwwnugehripvoysgkg.supabase.co', SB_KEY = 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false },
@@ -263,10 +263,10 @@ function drawPad(host, init) {
   return pad;
 }
 
-/* ---------- 勇者幣：猜對 1 題 +hit、作品被猜中 +art、排行榜前三名 +top[0..2]、每人最多 cap ---------- */
-const RW_DEF = { hit: 1, art: 2, top: [3, 2, 1], cap: 15 };
+/* ---------- 勇者幣：猜對 1 題 +hit、作品被猜中 +art、排行榜前三名 +top[0..2]（不設上限）---------- */
+const RW_DEF = { hit: 1, art: 2, top: [3, 2, 1] };   // 不設上限：全班 28 人，一個人可能答對超過 15 題
 const rwSaved = () => { try { return Object.assign({}, RW_DEF, JSON.parse(localStorage.getItem('draw-rw') || '{}')); } catch (e) { return { ...RW_DEF }; } };
-const rwCoins = (x, rank, rw) => Math.min(rw.cap, x.hits * rw.hit + (x.guessed > 0 ? rw.art : 0) + (rank <= 3 && x.score > 0 ? (rw.top[rank - 1] || 0) : 0));
+const rwCoins = (x, rank, rw) => (x.hits * rw.hit + (x.guessed > 0 ? rw.art : 0) + (rank <= 3 && x.score > 0 ? (rw.top[rank - 1] || 0) : 0));
 const rwWhy = (x, rank) => `勇者畫畫猜：猜對 ${x.hits} 題${x.guessed > 0 ? '、作品被 ' + x.guessed + ' 人猜中' : ''}${rank <= 3 && x.score > 0 ? '、第 ' + rank + ' 名' : ''}`;
 
 /* ---------- 一鍵加入勇者 RPG（和面積工坊同一套）：從勇者 RPG 大廳的「勇者航海學院」按鈕開啟時才連得上 ---------- */
@@ -349,7 +349,7 @@ async function showRules() {
     <li><b>看提示</b>：英文題會告訴你有幾個字母和<b>第一個字母</b>；中文題只告訴你<b>有幾個字</b>。</li>
     <li><b>每張圖可以猜 5 次</b>。</li>
     <li><b>分數</b>：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；<b>每答錯 1 次少 2 分</b>（最少 1 分）。前三位猜對的會拿到金牌、銀牌、銅牌。自己的作品每被 1 人猜中 ＋2 分。</li>
-    <li><b>勇者幣</b>：每猜對 1 題 ＋${rw.hit} 枚、作品有人猜中 ＋${rw.art} 枚、排行榜前三名再 ＋${rw.top.join('／')} 枚，每人最多 ${rw.cap} 枚。</li></ol>
+    <li><b>勇者幣</b>：每猜對 1 題 ＋${rw.hit} 枚、作品有人猜中 ＋${rw.art} 枚、排行榜前三名再 ＋${rw.top.join('／')} 枚，<b>不設上限</b>。</li></ol>
     <div class="bar"><button class="big sea" id="rok">我知道了，開始！</button></div></div>`;
   document.body.appendChild(box);
   box.querySelector('#rok').onclick = () => box.remove();
@@ -514,12 +514,12 @@ async function teacherHome() {
     <p class="note">勇者卡的稱號和寵物沿用面積工坊的名冊（座號＋稱號，不含姓名）。</p></div>
     <div class="card" style="max-width:760px;margin:16px auto"><h2 class="h">🪙 勇者幣（開房間前設定）</h2>
       <p style="font-size:19px;font-weight:800;line-height:2">每猜對 1 題 ＋<input id="rh" type="number" min="0" max="5" style="width:60px"> 枚　作品被猜中 ＋<input id="ra" type="number" min="0" max="10" style="width:60px"> 枚<br>
-      排行榜第 1／2／3 名再 ＋<input id="r1" type="number" min="0" max="10" style="width:56px">／<input id="r2" type="number" min="0" max="10" style="width:56px">／<input id="r3" type="number" min="0" max="10" style="width:56px"> 枚　每人最多 <input id="rc" type="number" min="1" max="50" style="width:64px"> 枚</p>
+      排行榜第 1／2／3 名再 ＋<input id="r1" type="number" min="0" max="10" style="width:56px">／<input id="r2" type="number" min="0" max="10" style="width:56px">／<input id="r3" type="number" min="0" max="10" style="width:56px"> 枚　<b>不設上限</b></p>
       <p class="note">學生的結算畫面會顯示一樣的枚數。遊戲分數（排行榜）另外計算：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；每答錯 1 次少 2 分（最少 1 分）；作品每被 1 人猜中 ＋2 分。每張圖每人可以猜 5 次。英文題一開始就給第一個字母，中文題只給字數。</p></div>`;
-  const rw = rwSaved(), ids = { rh: 'hit', ra: 'art', rc: 'cap' };
+  const rw = rwSaved(), ids = { rh: 'hit', ra: 'art' };
   Object.entries(ids).forEach(([id, k]) => $('#' + id).value = rw[k]); [1, 2, 3].forEach(i => $('#r' + i).value = rw.top[i - 1]);
-  const readRw = () => { const v = id => Math.max(0, Math.min(50, Math.round(+$('#' + id).value) || 0)); const o = { hit: v('rh'), art: v('ra'), top: [v('r1'), v('r2'), v('r3')], cap: Math.max(1, v('rc')) }; localStorage.setItem('draw-rw', JSON.stringify(o)); return o; };
-  ['rh', 'ra', 'r1', 'r2', 'r3', 'rc'].forEach(id => $('#' + id).onchange = readRw);
+  const readRw = () => { const v = id => Math.max(0, Math.min(50, Math.round(+$('#' + id).value) || 0)); const o = { hit: v('rh'), art: v('ra'), top: [v('r1'), v('r2'), v('r3')] }; localStorage.setItem('draw-rw', JSON.stringify(o)); return o; };
+  ['rh', 'ra', 'r1', 'r2', 'r3'].forEach(id => $('#' + id).onchange = readRw);
   $('#newroom').onclick = async e => {
     e.target.disabled = true;
     const titles = await loadRoster();
@@ -656,7 +656,7 @@ async function openReward() {
   const draw = () => {
     const total = items.reduce((a, b) => a + b.coins, 0);
     box.innerHTML = `<div class="in"><div style="display:flex;justify-content:space-between;align-items:center"><h2 class="h">🪙 結算・發放勇者幣</h2><button class="tool" id="rwx">✕ 關閉</button></div>
-      <p class="note">每猜對 1 題 ＋${rw.hit}、作品被猜中 ＋${rw.art}、前三名 ＋${rw.top.join('／')}，每人最多 ${rw.cap} 枚　共 <b>${total}</b> 枚</p>
+      <p class="note">每猜對 1 題 ＋${rw.hit}、作品被猜中 ＋${rw.art}、前三名 ＋${rw.top.join('／')}（不設上限）　共 <b>${total}</b> 枚</p>
       <div class="hgrid">${items.map((it, i) => `<div class="hcard ${it.coins ? 'ok' : ''}"><span class="hseat">${it.seat}</span>${petImg((T.d.titles || {})[it.seat])}<div class="hrib">${esc(it.nick || '')}</div><div class="hst">${i < 3 ? ['🥇', '🥈', '🥉'][i] : ''} ${it.score} 分・🪙 +${it.coins}</div></div>`).join('')}</div>
       ${RPG.on ? `<button class="big" id="rwRpg" style="margin-top:14px;width:100%" ${total ? '' : 'disabled'}>🪙 一鍵加入勇者RPG（共 ${total} 枚）</button>${RPG_MSG[RPG.state] ? `<div class="fb ${RPG_MSG[RPG.state][0]}">${RPG_MSG[RPG.state][1]}</div>` : ''}`
         : `<div class="fb info" style="margin-top:14px">想要一鍵加入，請從勇者 RPG 大廳的「勇者航海學院」按鈕開啟（勇者 RPG 不要關掉）。現在可以先下載獎勵檔。</div>`}
