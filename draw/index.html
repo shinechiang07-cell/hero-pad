@@ -164,7 +164,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
    答案只存在伺服器：學生只能拿到提示和「對／不對」。老師後台的作品與答案要點開才看得到。
    連線頻率：學生每 7 秒＋隨機 0～3 秒呼叫 1 次 draw_state；老師換題時用廣播通知，學生錯開 0～1.2 秒再抓。
    ===================================================== */
-const APP_VER = '20261216q';
+const APP_VER = '20261217a';
 const SB_URL = 'https://zabwwnugehripvoysgkg.supabase.co', SB_KEY = 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false },
@@ -357,7 +357,7 @@ async function showRules() {
   box.innerHTML = `<div class="in rules"><h2 class="h">💡 勇者畫畫猜・遊戲規則</h2><ol>
     <li><b>畫一張圖</b>：只能用畫的，不可以寫字、注音或英文字母。</li>
     <li><b>自己出題</b>：選「中文」或「英文」，寫下答案。不可以說出自己的答案喔！</li>
-    <li><b>看提示</b>：英文題會告訴你有幾個字母和<b>第一個字母</b>；中文題只告訴你<b>有幾個字</b>。</li>
+    <li><b>看提示</b>：英文題會告訴你有幾個字母和<b>第一個字母</b>；中文題告訴你<b>有幾個字</b>。題目太難時，老師可以<b>再多給提示</b>。</li>
     <li><b>每張圖可以猜 5 次</b>。</li>
     <li><b>分數</b>：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；<b>每答錯 1 次少 2 分</b>（最少 1 分）。前三位猜對的會拿到金牌、銀牌、銅牌。自己的作品每被 1 人猜中 ＋2 分。</li>
     <li><b>勇者幣</b>：每猜對 1 題 ＋${rw.hit} 枚、作品有人猜中 ＋${rw.art} 枚、排行榜前五名再 ＋${rw.top.join('／')} 枚，<b>不設上限</b>。</li></ol>
@@ -406,7 +406,9 @@ function renderStudent() {
   }
   // 猜題中／公布答案
   const mine = st.cur_seat === S.seat;
+  const ac = st.cur_seat;
   app.innerHTML = `<div class="stagebig"><div><div class="screen" id="scr"></div></div><div>
+    <div class="card" style="margin-bottom:12px;padding:12px 16px"><div class="note">出題小畫家${mine ? '（就是你！）' : ''}</div><div style="display:flex;align-items:center;gap:10px">${petImg(S.roster[ac]).replace('hpet', 'hpet" style="width:56px;height:56px;margin:0')}<b style="font-size:24px">${ac} 號 ${esc(PERSONA[ac] || rT(S.roster[ac]))}</b></div></div>
     <div class="hintbox ${st.hint && st.hint.lang}"><div class="lab">💡 ${esc(hintLab(st.hint))}</div><div class="pat">${esc(st.hint ? st.hint.pattern : '')}</div></div>
     <div id="side"></div><p class="note">已經有 <b id="cn">${st.correct_n}</b> 人猜對</p></div></div>`;
   const cv = newCanvas(); $('#scr').appendChild(cv); renderInk(cv, S.ink);
@@ -450,19 +452,32 @@ function waitScreen(title, msg, canEdit) {
   const cv = newCanvas(); $('.myw').appendChild(cv); renderInk(cv, local);
   const ed = $('#edit'); if (ed) ed.onclick = () => { S.editing = true; S.shown = ''; renderStudent(); };
 }
+/* 防呆：重畫了圖但答案沒改，跳出確認 */
+function askSame(w, lang) {
+  return new Promise(res => {
+    const box = document.createElement('div'); box.className = 'modal';
+    box.innerHTML = `<div class="in" style="width:min(560px,94vw);text-align:center"><h2 class="h">你重畫了圖</h2>
+      <p style="font-size:22px;font-weight:900">答案還是 <span style="color:var(--blue,#1d5fa8);font-size:30px" data-noico>${esc(w)}</span>（${lang === 'en' ? '英文' : '中文'}）嗎？</p>
+      <div class="bar" style="justify-content:center"><button class="big alt" id="as-no">我要改答案</button><button class="big" id="as-yes">對，就是這個答案</button></div></div>`;
+    document.body.appendChild(box);
+    box.querySelector('#as-yes').onclick = () => { box.remove(); res(true); };
+    box.querySelector('#as-no').onclick = () => { box.remove(); res(false); };
+  });
+}
 function drawScreen() {
   const app = $('#app'), st = S.st, lk = `draw-ink-${S.code}-${S.seat}`;
   const saved = JSON.parse(localStorage.getItem(lk) || 'null'), mw = st.mywork;
   app.innerHTML = `<div class="drawwrap"><div class="card"><div class="rule">🚫 不可以寫字、數字或字母，只能用畫的！</div><div id="padhost"></div></div>
-    <div class="card"><h2 class="h">✍️ 出題</h2><p class="note">畫好後，告訴大家這是<b>中文</b>還是<b>英文</b>，再寫下答案（謎底）。</p>
+    <div class="card"><h2 class="h">✍️ 出題</h2><p class="note">畫好後，告訴大家這是<b>中文</b>還是<b>英文</b>，再寫下答案（謎底）。</p>${mw ? '<div class="fb info" style="margin:6px 0">✏️ 修改作品中：如果換了一張新的圖，<b>記得也要改答案和中文／英文！</b></div>' : ''}
       <div class="lang"><button data-l="zh">中文</button><button data-l="en">英文 ABC</button></div>
       <input class="ans" id="word" maxlength="20" placeholder="先選中文或英文" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(mw ? mw.word : '')}">
       <div class="err" id="err"></div>
       <button class="big" id="send" style="width:100%">📤 送出作品</button>
       ${mw ? '<button class="tool" id="cancel" style="margin-top:10px;width:100%">取消修改</button>' : ''}
-      <p class="note" style="margin-top:12px">答案只有你和老師看得到。猜題時，英文題會讓大家看到有幾個字母和<b>第一個字母</b>，中文題只給<b>字數</b>。</p></div></div>`;
+      <p class="note" style="margin-top:12px">答案只有你和老師看得到。猜題時，英文題會讓大家看到有幾個字母和<b>第一個字母</b>，中文題給<b>字數</b>；太難的話老師會再多給提示。</p></div></div>`;
   const pad = drawPad($('#padhost'), saved);
   pad.onChange = () => localStorage.setItem(lk, JSON.stringify(pad.get()));
+  const ink0 = mw ? JSON.stringify(pad.get()) : '';   // 修改作品時，記住原本的圖
   let lang = mw ? mw.lang : null;
   const lb = app.querySelectorAll('[data-l]'), word = $('#word');
   const setL = l => { lang = l; lb.forEach(b => b.classList.toggle('on', b.dataset.l === l)); word.placeholder = l === 'en' ? '例如：apple、hot dog' : '例如：太陽、菠蘿麵包'; };
@@ -475,6 +490,7 @@ function drawScreen() {
     if (!w) return err.textContent = '請寫下答案';
     if (lang === 'en' && !/^[A-Za-z][A-Za-z' -]*$/.test(w)) return err.textContent = '英文答案只能用英文字母（可以有空格）';
     if (lang === 'zh' && !/^[一-鿿㐀-䶿]+$/.test(w)) return err.textContent = '中文答案只能寫中文字';
+    if (mw && w === mw.word && lang === mw.lang && JSON.stringify(pad.get()) !== ink0 && !(await askSame(w, lang))) { word.focus(); word.select(); return err.textContent = '請先改好答案，再按「送出作品」'; }
     let ink = pad.get();
     for (let k = 2; JSON.stringify(ink).length > 380000 && k < 8; k++) ink = { v: 1, s: ink.s.map(s => ({ ...s, p: s.p.filter((_, i) => Math.floor(i / 2) % k === 0) })) };
     const b = $('#send'); b.disabled = true; err.textContent = '';
@@ -527,7 +543,7 @@ async function teacherHome() {
     <div class="card" style="max-width:760px;margin:16px auto"><h2 class="h">🪙 勇者幣（開房間前設定）</h2>
       <p style="font-size:19px;font-weight:800;line-height:2">每猜對 1 題 ＋<input id="rh" type="number" min="0" max="5" style="width:60px"> 枚　作品被猜中 ＋<input id="ra" type="number" min="0" max="10" style="width:60px"> 枚<br>
       排行榜第 1～5 名再 ＋<input id="r1" type="number" min="0" max="30" style="width:56px">／<input id="r2" type="number" min="0" max="30" style="width:56px">／<input id="r3" type="number" min="0" max="30" style="width:56px">／<input id="r4" type="number" min="0" max="30" style="width:56px">／<input id="r5" type="number" min="0" max="30" style="width:56px"> 枚　<b>不設上限</b></p>
-      <p class="note">學生的結算畫面會顯示一樣的枚數。遊戲分數（排行榜）另外計算：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；每答錯 1 次少 2 分（最少 1 分）；作品每被 1 人猜中 ＋2 分。每張圖每人可以猜 5 次。英文題一開始就給第一個字母，中文題只給字數。</p></div>`;
+      <p class="note">學生的結算畫面會顯示一樣的枚數。遊戲分數（排行榜）另外計算：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；每答錯 1 次少 2 分（最少 1 分）；作品每被 1 人猜中 ＋2 分。每張圖每人可以猜 5 次。英文題一開始就給第一個字母，中文題給字數；按「再給提示」可以多露字（英文多露最後一個、第二個字母，中文多露第一個、最後一個字，一定留 1 個不露）。</p></div>`;
   const rw = rwSaved(), ids = { rh: 'hit', ra: 'art' };
   Object.entries(ids).forEach(([id, k]) => $('#' + id).value = rw[k]); [1, 2, 3, 4, 5].forEach(i => $('#r' + i).value = rw.top[i - 1] || 0);
   const readRw = () => { const v = id => Math.max(0, Math.min(50, Math.round(+$('#' + id).value) || 0)); const o = { hit: v('rh'), art: v('ra'), top: [v('r1'), v('r2'), v('r3'), v('r4'), v('r5')] }; localStorage.setItem('draw-rw5', JSON.stringify(o)); return o; };
@@ -589,11 +605,13 @@ function renderTeacher() {
         <div class="card" style="margin-bottom:12px"><div class="note">出題小畫家</div><div style="display:flex;align-items:center;gap:10px">${petImg((d.titles || {})[d.cur_seat]).replace('hpet', 'hpet" style="width:56px;height:56px;margin:0')}<b style="font-size:26px">${d.cur_seat} 號 ${esc(nameOf(d.cur_seat))}</b></div></div>
         ${rv ? `<div class="answer">${esc(d.answer)}</div>` : `<div class="hintbox ${h.lang}"><div class="lab">💡 ${esc(hintLab(h))}</div><div class="pat">${esc(h.pattern || '')}</div></div>`}
         <div style="margin-top:10px;font-weight:900">✅ 已猜對 <span id="okn">${d.correct.length}</span> / ${Math.max(0, joined - 1)} 人</div>${rv ? `<div class="bhead">🏆 即時排行榜</div><div id="lbx"><p class="note">讀取中……</p></div>` : `<div class="okchips" id="oks"></div>`}<div id="wr"></div>
-        <div class="bar">${rv ? `<button class="big" id="next">🎲 隨機抽下一張</button>` : `<button class="big" id="reveal" style="flex:1">📢 公布答案</button>`}</div>
+        <div class="bar">${rv ? `<button class="big" id="next">🎲 隨機抽下一張</button>` : `<button class="big alt" id="hint" ${(d.hint_level || 1) >= 3 || (h.n || 0) <= 1 ? 'disabled' : ''}>💡 再給提示（${Math.min(d.hint_level || 1, 3) - 1}/2）</button><button class="big" id="reveal">📢 公布答案</button>`}</div>
+        ${rv ? '' : `<p class="note">再給提示：英文多露最後一個、第二個字母；中文多露第一個、最後一個字。一定會留 1 個不露。</p>`}
         <button class="tool" id="backdraw">🎨 回到作畫畫面</button></div></div>`;
       const cv = newCanvas(); $('#scr').appendChild(cv);
       if (T.replayed !== d.round) { T.replayed = d.round; replay(cv, T.ink, 5000); } else renderInk(cv, T.ink);
       $('#rp').onclick = () => replay(cv, T.ink, 5000);
+      const hb = $('#hint'); if (hb) hb.onclick = () => act('draw_ctl', { p_action: 'hint' });
       const rb = $('#reveal'); if (rb) rb.onclick = () => act('draw_ctl', { p_action: 'reveal' });
       const nb = $('#next'); if (nb) nb.onclick = () => pickNext();
       if (rv) rpc('draw_summary', { p_code: T.code, p_key: T.key }).then(sm => { const x = $('#lbx'); if (x && sm) x.innerHTML = boardHTML(sm.list, d.titles, 8); });
@@ -703,7 +721,7 @@ function route() {
   $('#app').innerHTML = `<section class="hero">
     <div class="htxt"><span class="kicker">🎨 全科・看圖猜</span>
       <h1>畫一畫、猜一猜，<br><em>全班一起出航！</em></h1>
-      <p>每個人畫一張圖、自己決定答案（中文或英文都可以）。老師一鍵隨機抽出一張放上大螢幕，英文題給第一個字母、中文題給字數，看誰最快猜中！</p></div>
+      <p>每個人畫一張圖、自己決定答案（中文或英文都可以）。老師一鍵隨機抽出一張放上大螢幕，英文題給第一個字母、中文題給字數，太難時老師再加提示，看誰最快猜中！</p></div>
     <div class="hpic"><img src="../img/card_draw.webp" alt=""></div></section>
   <section class="steps">
     <div><b>1</b><span>✏️ 畫一張圖<small>不能寫字、注音或英文字母</small></span></div>
@@ -712,11 +730,11 @@ function route() {
   <section class="rulecard"><h2>💡 遊戲規則</h2><ol>
     <li><b>畫一張圖</b>：只能用畫的，不可以寫字、注音或英文字母。</li>
     <li><b>自己出題</b>：選「中文」或「英文」，寫下答案。不可以說出自己的答案喔！</li>
-    <li><b>看提示</b>：英文題會告訴你有幾個字母和<b>第一個字母</b>；中文題只告訴你<b>有幾個字</b>。</li>
+    <li><b>看提示</b>：英文題會告訴你有幾個字母和<b>第一個字母</b>；中文題告訴你<b>有幾個字</b>。題目太難時，老師可以<b>再多給提示</b>。</li>
     <li><b>每張圖可以猜 5 次</b>。</li>
     <li><b>分數</b>：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；<b>每答錯 1 次少 2 分</b>（最少 1 分）。前三位猜對的拿金牌、銀牌、銅牌。自己的作品每被 1 人猜中 ＋2 分。</li>
     <li><b>勇者幣</b>：每猜對 1 題 ＋2 枚、作品有人猜中 ＋2 枚、排行榜前五名再 ＋10／9／8／7／6 枚，不設上限（老師開房間時可以調整）。</li></ol></section>
-  <section class="live"><h2><i class="dot"></i>課堂即時遊戲</h2><p>答案只有出題的人和老師知道。猜的時候，英文題會看到有幾個字母和第一個字母，中文題只看到有幾個字。每題公布答案後會顯示即時排行榜。</p>
+  <section class="live"><h2><i class="dot"></i>課堂即時遊戲</h2><p>答案只有出題的人和老師知道。猜的時候，英文題會看到有幾個字母和第一個字母，中文題看到有幾個字；題目太難時老師可以再多給提示。每題公布答案後會顯示即時排行榜。</p>
     <div class="liveb"><button class="big" id="goS">🙋 學生加入</button><button class="big alt" id="goT">👩‍🏫 老師開房間</button></div>
     <div id="openbox"></div></section>`;
   $('#goS').onclick = () => location.hash = '#play';
