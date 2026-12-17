@@ -164,7 +164,7 @@ button.hcard{box-shadow:3px 3px 0 var(--navy)}
    答案只存在伺服器：學生只能拿到提示和「對／不對」。老師後台的作品與答案要點開才看得到。
    連線頻率：學生每 7 秒＋隨機 0～3 秒呼叫 1 次 draw_state；老師換題時用廣播通知，學生錯開 0～1.2 秒再抓。
    ===================================================== */
-const APP_VER = '20261217a';
+const APP_VER = '20261217b';
 const SB_URL = 'https://zabwwnugehripvoysgkg.supabase.co', SB_KEY = 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR';
 const AREA = 'https://shinechiang07-cell.github.io/math5-area/';
 const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false },
@@ -356,9 +356,9 @@ async function showRules() {
   const box = mk('div', 'modal rulesbox');
   box.innerHTML = `<div class="in rules"><h2 class="h">💡 勇者畫畫猜・遊戲規則</h2><ol>
     <li><b>畫一張圖</b>：只能用畫的，不可以寫字、注音或英文字母。</li>
-    <li><b>自己出題</b>：選「中文」或「英文」，寫下答案。不可以說出自己的答案喔！</li>
+    <li><b>自己出題</b>：選「中文」或「英文」，寫下答案（中文最多 <b>10 個字</b>、英文最多 20 個字母）。不可以說出自己的答案喔！</li>
     <li><b>看提示</b>：英文題會告訴你有幾個字母和<b>第一個字母</b>；中文題告訴你<b>有幾個字</b>。題目太難時，老師可以<b>再多給提示</b>。</li>
-    <li><b>每張圖可以猜 5 次</b>。</li>
+    <li><b>每張圖可以猜 5 次</b>。猜英文時<b>大小寫、空格都沒關係</b>：Watch the sunset、watchthesunset、WATCH THE SUNSET 都算對。</li>
     <li><b>分數</b>：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；<b>每答錯 1 次少 2 分</b>（最少 1 分）。前三位猜對的會拿到金牌、銀牌、銅牌。自己的作品每被 1 人猜中 ＋2 分。</li>
     <li><b>勇者幣</b>：每猜對 1 題 ＋${rw.hit} 枚、作品有人猜中 ＋${rw.art} 枚、排行榜前五名再 ＋${rw.top.join('／')} 枚，<b>不設上限</b>。</li></ol>
     <div class="bar"><button class="big sea" id="rok">我知道了，開始！</button></div></div>`;
@@ -423,7 +423,7 @@ function renderStudent() {
   } else if (st.my_tries >= 5) {
     side.innerHTML = `<div class="fb bad">5 次機會用完了，等老師公布答案吧！</div>`;
   } else {
-    side.innerHTML = `<input class="ans" data-noico id="gs" maxlength="20" placeholder="${st.hint && st.hint.lang === 'en' ? '輸入英文單字' : '輸入中文'}" autocomplete="off" autocapitalize="off" spellcheck="false">
+    side.innerHTML = `<input class="ans" data-noico id="gs" maxlength="20" placeholder="${st.hint && st.hint.lang === 'en' ? '輸入英文（大小寫、空格都沒關係）' : '輸入中文'}" autocomplete="off" autocapitalize="off" spellcheck="false">
       <div class="err" id="gerr"></div><button class="big sea" id="gsend" style="width:100%">📮 送出答案</button><p class="note" id="tleft">還有 ${5 - st.my_tries} 次機會</p><p class="note" id="pen" style="color:#b5541b">${penTxt(st.my_tries)}</p>`;
     const inp = $('#gs'), btn = $('#gsend'); if (typed) inp.value = typed;
     const send = async () => {
@@ -480,7 +480,7 @@ function drawScreen() {
   const ink0 = mw ? JSON.stringify(pad.get()) : '';   // 修改作品時，記住原本的圖
   let lang = mw ? mw.lang : null;
   const lb = app.querySelectorAll('[data-l]'), word = $('#word');
-  const setL = l => { lang = l; lb.forEach(b => b.classList.toggle('on', b.dataset.l === l)); word.placeholder = l === 'en' ? '例如：apple、hot dog' : '例如：太陽、菠蘿麵包'; };
+  const setL = l => { lang = l; lb.forEach(b => b.classList.toggle('on', b.dataset.l === l)); word.placeholder = l === 'en' ? '例如：apple、hot dog（最多 20 個字母）' : '例如：太陽、菠蘿麵包（最多 10 個字）'; word.maxLength = l === 'en' ? 20 : 10; };
   lb.forEach(b => b.onclick = () => setL(b.dataset.l)); if (lang) setL(lang);
   const c = $('#cancel'); if (c) c.onclick = () => { S.editing = false; S.shown = ''; renderStudent(); };
   $('#send').onclick = async () => {
@@ -490,6 +490,7 @@ function drawScreen() {
     if (!w) return err.textContent = '請寫下答案';
     if (lang === 'en' && !/^[A-Za-z][A-Za-z' -]*$/.test(w)) return err.textContent = '英文答案只能用英文字母（可以有空格）';
     if (lang === 'zh' && !/^[一-鿿㐀-䶿]+$/.test(w)) return err.textContent = '中文答案只能寫中文字';
+    if (lang === 'zh' && w.length > 10) return err.textContent = '中文答案最多 10 個字';
     if (mw && w === mw.word && lang === mw.lang && JSON.stringify(pad.get()) !== ink0 && !(await askSame(w, lang))) { word.focus(); word.select(); return err.textContent = '請先改好答案，再按「送出作品」'; }
     let ink = pad.get();
     for (let k = 2; JSON.stringify(ink).length > 380000 && k < 8; k++) ink = { v: 1, s: ink.s.map(s => ({ ...s, p: s.p.filter((_, i) => Math.floor(i / 2) % k === 0) })) };
@@ -497,7 +498,7 @@ function drawScreen() {
     const r = await rpc('draw_submit', { p_code: S.code, p_seat: S.seat, p_device: device(), p_lang: lang, p_word: w, p_ink: ink });
     b.disabled = false;
     if (!r) return err.textContent = '送出失敗，請再按一次（網路忙碌）';
-    if (!r.ok) return err.textContent = ({ word: '答案要 1～20 個字', en: '英文答案只能用英文字母', zh: '中文答案只能寫中文字', big: '畫得太複雜了，請簡化一點', playing: '大家正在猜你的作品，等這題結束再改', ended: '遊戲已經結束' })[r.why] || '送不出去';
+    if (!r.ok) return err.textContent = ({ word: '答案要 1～20 個字', en: '英文答案只能用英文字母', zh: '中文答案只能寫中文字', zh10: '中文答案最多 10 個字', big: '畫得太複雜了，請簡化一點', playing: '大家正在猜你的作品，等這題結束再改', ended: '遊戲已經結束' })[r.why] || '送不出去';
     localStorage.setItem(lk, JSON.stringify(pad.get()));
     toast('📤 作品送出了！'); S.editing = false; S.shown = ''; studentRefresh();
   };
@@ -729,9 +730,9 @@ function route() {
     <div><b>3</b><span>🎲 全班猜<small>每張圖猜 5 次，越快猜中、答錯越少，分數越高</small></span></div></section>
   <section class="rulecard"><h2>💡 遊戲規則</h2><ol>
     <li><b>畫一張圖</b>：只能用畫的，不可以寫字、注音或英文字母。</li>
-    <li><b>自己出題</b>：選「中文」或「英文」，寫下答案。不可以說出自己的答案喔！</li>
+    <li><b>自己出題</b>：選「中文」或「英文」，寫下答案（中文最多 <b>10 個字</b>、英文最多 20 個字母）。不可以說出自己的答案喔！</li>
     <li><b>看提示</b>：英文題會告訴你有幾個字母和<b>第一個字母</b>；中文題告訴你<b>有幾個字</b>。題目太難時，老師可以<b>再多給提示</b>。</li>
-    <li><b>每張圖可以猜 5 次</b>。</li>
+    <li><b>每張圖可以猜 5 次</b>。猜英文時<b>大小寫、空格都沒關係</b>：Watch the sunset、watchthesunset、WATCH THE SUNSET 都算對。</li>
     <li><b>分數</b>：第 1 位猜對 10 分、第 2 位 8 分、第 3 位 6 分、之後 5 分；<b>每答錯 1 次少 2 分</b>（最少 1 分）。前三位猜對的拿金牌、銀牌、銅牌。自己的作品每被 1 人猜中 ＋2 分。</li>
     <li><b>勇者幣</b>：每猜對 1 題 ＋2 枚、作品有人猜中 ＋2 枚、排行榜前五名再 ＋10／9／8／7／6 枚，不設上限（老師開房間時可以調整）。</li></ol></section>
   <section class="live"><h2><i class="dot"></i>課堂即時遊戲</h2><p>答案只有出題的人和老師知道。猜的時候，英文題會看到有幾個字母和第一個字母，中文題看到有幾個字；題目太難時老師可以再多給提示。每題公布答案後會顯示即時排行榜。</p>
