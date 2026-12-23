@@ -272,7 +272,7 @@
     if (e.st === 'dead' || e.inv > 0) return; e.hp -= dmg; e.inv = .16; e.stun = 1; e.sv = -11; const a = Math.atan2(e.x - x, e.z - z); e.kx = Math.sin(a) * 11; e.kz = Math.cos(a) * 11; const c = KC[h] || KC[0];
     FX.burst(e.x, e.y, e.z, 20, c, 8, { s: .22 }); FX.burst(e.x, e.y, e.z, 7, white, 9, { t: 1, s: .3, d: .4 }); POP.add(e.x, e.y + 1.4, e.z, pick1(WORD[h] || WORD[0]), ['#2f9bff', '#ff5fa8', '#e08a00', '#ff6fa0', '#3fa8ff', '#ff5a1c', '#ffb400'][h]); SND.play('hit'); if (me) { S.slow = Math.max(S.slow, .07); CAM.sh = Math.max(CAM.sh, .4); }
     if (e.hp > 0) return; e.st = 'dead'; e.t = 24; const [n, m] = giveBack(e); S.beat++; if (me && S.t > S.ne) charge(2); FX.burst(e.x, e.y, e.z, 40, [C('#c79bff'), C('#f1dcff'), C('#ffd23a')], 11, { s: .26 }); FX.ring(e.x, e.y, e.z, 4.4, C('#e2c6ff'), .5); SND.play('burst'); e.g.visible = false; hud();
-    if (S.mode === 'play') say(n ? `打跑泡泡怪！拿回 <b>${n} 顆星星糖</b>` : m ? `打跑泡泡怪！<b>${FL[m.i][0]}小果凍</b>得救了` : '打跑一隻<b>搗蛋泡泡怪</b>！大招 +2 格'); if (n) got1(); }
+    if (S.mode === 'play') say(n ? `打跑泡泡怪！拿回 <b>${n} 顆星星糖</b>` : m ? `打跑泡泡怪！<b>${FL[m.i][0]}小果凍</b>得救了` : '打跑一隻<b>搗蛋泡泡怪</b>！大招能量 +2'); if (n) got1(); }
   function strike(x, z, R, dmg, me, h) { IMP.forEach(e => { if (Math.hypot(e.x - x, e.z - z) < R + .9) hurt(e, dmg, x, z, me, h); }); if (me) wave(R, false, x, z); }
   function impUpd(e, dt) {
     const on = S.mode === 'play' && !(S.frz > 0), t = time.value; if (e.st === 'dead') { e.t -= dt; e.g.visible = false; if (e.t < 0) { const L = IHOME.filter(h => Math.hypot(h[0] - S.x, h[1] - S.z) > 15), h = pick1(L); Object.assign(e, { st: 'roam', hp: 3, x: h[0], z: h[1], hx: h[0], hz: h[1], y: hgt(...h) + 6, inv: 0, stun: 0 }); } return; }
@@ -286,7 +286,7 @@
     const q = 1 / Math.sqrt(e.sq), G = e.g; G.position.set(e.x, e.y, e.z); G.rotation.set(0, e.yaw, e.stun > 0 ? Math.sin(t * 34) * .22 * e.stun : Math.sin(t * 2 + e.i) * .07); G.b.scale.set(1.55 * q, 1.55 * e.sq, 1.55 * q); G.o.scale.set(q * (1 + Math.sin(t * 3 + e.i) * .02), e.sq, q); G.st.forEach((s, i) => { s.visible = i < e.held.length; s.position.set(Math.sin(t * 2.4 + i * Math.PI) * 1.55, .5, Math.cos(t * 2.4 + i * Math.PI) * 1.55); s.rotation.y = t * 3; }); G.hp.forEach((s, i) => { s.visible = i < e.hp; });
     const m = e.cage; if (m && m.bub) { m.x = e.x + Math.sin(e.yaw + 2.6) * 1.9; m.z = e.z + Math.cos(e.yaw + 2.6) * 1.9; m.y = e.y + .2; m.yaw += dt; m.bub.position.set(m.x, m.y + .4, m.z); m.g.position.set(m.x, m.y, m.z); m.g.rotation.y = m.yaw; }
   }
-  function charge(n) { if (S.en >= ENM) return; S.en = Math.min(ENM, S.en + n); btn(); if (S.en >= ENM) { SND.play('ready'); say(`<b>大招集滿了！</b>${document.body.classList.contains('kb') ? '按 <b>Q</b>' : '按右邊發光的按鈕'}放出「${SK[ME.k][1]}」`, 3.4); } }
+  function charge(n) { if (S.en >= ENM) return; S.en = Math.min(ENM, S.en + n); btn(); if (S.en >= ENM) { SND.play('ready'); say(`<b>大招能量滿了！</b>${document.body.classList.contains('kb') ? '按 <b>Q</b>' : '按右邊發光的按鈕'}放出「${SK[ME.k][1]}」`, 3.4); } }
   function btn() { const a = $('#b5'), b = $('#b6'); a.style.setProperty('--p', S.cd > 0 ? S.cd / CDT : 0); a.classList.toggle('cd', S.cd > 0); a.querySelector('em').textContent = S.cd > 0 ? Math.ceil(S.cd) : ''; b.style.setProperty('--p', 1 - S.en / ENM); b.classList.toggle('rdy', S.en >= ENM); b.querySelector('em').textContent = S.en >= ENM ? '' : `${S.en}/${ENM}`; }
   const ULTD = CFG.ult || ['../assets/images/', '.png'], uimg = k => `url("${ULTD[0]}${SK[k][2]}${ULTD[1]}")`;
   function skUi() { $('#b5 span').textContent = SK[ME.k][0]; $('#b5 i').style.backgroundImage = `url(${sh.logo[ME.k]})`; $('#b6 i').style.backgroundImage = uimg(ME.k); $('#how-u').src = `${ULTD[0]}${SK[ME.k][2]}${ULTD[1]}`; $('#how-u').style.objectFit = 'cover'; btn(); }
@@ -321,7 +321,7 @@
   }
   function skill() { if (S.mode !== 'play' || S.cd > 0 || S.pz || S.frz > 0) return; S.cd = CDT; cast(S, ME.k, true); act('k'); POP.add(S.x, S.y + 3.6, S.z, SK[ME.k][0] + '！', '#ff8a1c', 1.15); btn(); }
   function ult() {
-    if (S.mode !== 'play' || S.frz > 0 || S.pz) return; if (S.en < ENM) { say(`再撿 <b>${ENM - S.en} 顆星星糖</b>，就能放大招「${SK[ME.k][1]}」`); SND.play('ui'); return; } if (S.fp) view(); S.en = 0; S.ne = S.t + 7; S.frz = 1.5; S.grace = 6; btn(); act('u'); SND.play('ult');
+    if (S.mode !== 'play' || S.frz > 0 || S.pz) return; if (S.en < ENM) { say(`大招能量還差 <b>${ENM - S.en}</b>！撿糖 +1、打怪 +2，滿了就能放「${SK[ME.k][1]}」`); SND.play('ui'); return; } if (S.fp) view(); S.en = 0; S.ne = S.t + 7; S.frz = 1.5; S.grace = 6; btn(); act('u'); SND.play('ult');
     const e = $('#ult'); e.querySelector('i').style.backgroundImage = uimg(ME.k); e.querySelector('em').textContent = HN[ME.k]; e.querySelector('b').textContent = SK[ME.k][1] + '！'; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on');
     at(1.45, () => { e.classList.remove('on'); castU(S, ME.k, true); const cd = CAM.dist; CAM.dist = Math.max(cd, 12.5); at(4, () => { if (S.mode === 'play') CAM.dist = cd; }); [candy, coin].forEach(K => K.L.forEach(q => { if (!q.got && Math.hypot(q.x - S.x, q.z - S.z) < 13) { if (q.ox === undefined) { q.ox = q.x; q.oy = q.y; q.oz = q.z; } at(1.8, () => { q.fly = 1; }); } })); });
   }
