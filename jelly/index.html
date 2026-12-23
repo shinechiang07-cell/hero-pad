@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>波波隆果凍島｜勇者航海學院</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:#ffd9bd;font-family:'Zen Maru Gothic','Noto Sans TC','Microsoft JhengHei',sans-serif;color:#123a75;touch-action:none}
+#cv,#pad{position:fixed;inset:0;width:100%;height:100%;display:block}
+:root{--u:clamp(9px,min(1.05vw,1.75vh),22px)}
+button{font:inherit;border:0;cursor:pointer;color:inherit;touch-action:manipulation}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.big{font-size:calc(var(--u)*2.3);font-weight:900;padding:.62em 1.7em;border-radius:2em;background:linear-gradient(#ffe37a,#ffb52b);color:#5d3300;box-shadow:0 .28em 0 #d9860f,0 .5em 1em #0a2c5a55,inset 0 .12em 0 #fff9;transition:transform .1s}
+.big.alt{background:linear-gradient(#fff,#d9f0ff);color:#17559b;box-shadow:0 .28em 0 #8dbbe2,0 .5em 1em #0a2c5a44}
+.big.dn,.rb.dn,.ib.dn{transform:translateY(.16em) scale(.95)}
+#p-play{pointer-events:none}
+.pg{position:fixed;inset:0;display:none}.pg.on{display:flex}
+#p-title{align-items:center;padding-left:6vw;background:linear-gradient(90deg,#0b3a7ab0,#0b3a7a55 38%,transparent 60%)}
+#p-title>div{max-width:min(46vw,46em)}
+h1{font-size:calc(var(--u)*7.2);line-height:1.08;font-weight:900;color:#fff;letter-spacing:.03em;text-shadow:0 .05em 0 #1c74d6,0 .1em 0 #124f9c,0 .16em .3em #06224a99}
+#p-title p{font-size:calc(var(--u)*2.1);font-weight:700;color:#fff;line-height:1.6;margin:.7em 0 1.2em;text-shadow:0 .08em .3em #06224a}
+.row{display:flex;gap:calc(var(--u)*1.4);flex-wrap:wrap;align-items:center}
+#p-how,#p-end{align-items:center;justify-content:center;background:#0a2c5a99}
+.card{background:linear-gradient(#fbfeff,#e3f4ff);border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1.3) calc(var(--u)*2.2) calc(var(--u)*1.9);box-shadow:0 1em 3em #04163399,inset 0 0 0 .3em #fff;text-align:center}
+h2{font-size:calc(var(--u)*3);font-weight:900;color:#1257a8}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--u);margin:var(--u) 0 calc(var(--u)*1.2)}
+.how div{background:#fff;border-radius:calc(var(--u)*1.3);overflow:hidden;box-shadow:0 .15em .6em #0b3a7a26;padding-bottom:calc(var(--u)*.7)}
+.how img{display:block;width:calc(var(--u)*24);height:calc(var(--u)*12.4);object-fit:cover;background:linear-gradient(#ffcfae 0,#ffe3c6 58%,#a7d46b 59%,#7fbb47)}
+.how b{display:block;font-size:calc(var(--u)*1.75);font-weight:900;margin-top:.35em;color:#123a75}.how span{display:block;font-size:calc(var(--u)*1.35);font-weight:700;color:#4a6a94;margin-top:.15em}
+kbd{font:inherit;font-weight:900;background:#e4f1ff;border-radius:.35em;padding:.02em .45em;color:#1257a8;box-shadow:0 .1em 0 #a9c9ea}
+.hud{display:none}.playing .hud{display:block}
+#dock{position:fixed;top:calc(var(--u)*1);left:50%;transform:translateX(-50%);display:flex!important;gap:calc(var(--u)*.35);background:#ffffffc9;border-radius:3em;padding:calc(var(--u)*.4) calc(var(--u)*1);box-shadow:0 .3em 1em #0a2c5a33;pointer-events:none}
+body:not(.playing) #dock{display:none!important}
+#dock i{width:calc(var(--u)*4);height:calc(var(--u)*4);background:center/contain no-repeat;filter:brightness(0) opacity(.2);transition:filter .3s}#dock i.on{filter:none}#dock i.pop{animation:pop .6s}
+@keyframes pop{0%{transform:scale(.3)}45%{transform:scale(1.7) rotate(-12deg)}100%{transform:none}}
+#num{position:fixed;top:calc(var(--u)*1);left:calc(var(--u)*1.2);background:#ffffffd6;border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*.6) calc(var(--u)*1.2);font-size:calc(var(--u)*1.7);font-weight:900;line-height:1.5;box-shadow:0 .3em 1em #0a2c5a33;pointer-events:none}
+#num b{color:#e0671a;font-size:1.25em}
+#msg{position:fixed;top:calc(var(--u)*8.4);left:50%;transform:translateX(-50%);background:#0e3f82e0;color:#fff;font-size:calc(var(--u)*2);font-weight:700;padding:.5em 1.3em;border-radius:2em;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:94vw}
+#msg.on{opacity:1}#msg b{color:#ffe26b;font-weight:900}body:not(.playing) #msg{display:none}
+#cnt{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*13);font-weight:900;color:#fff;text-shadow:0 .05em 0 #1c74d6,0 .1em .2em #06224a99;opacity:0;pointer-events:none}#cnt.on{animation:cnt .72s both}
+@keyframes cnt{0%{opacity:0;transform:scale(2)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.8)}}
+.rb,.ib{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;font-weight:900;transition:transform .1s}
+.rb{position:fixed;color:#fff;width:calc(var(--u)*8.6);height:calc(var(--u)*8.6);font-size:calc(var(--u)*1.55);box-shadow:0 .35em 0 #0002,0 .5em 1.1em #0a2c5a55,inset 0 .25em 0 #fff6}.rb svg{width:46%;height:46%}
+#b1{right:calc(var(--u)*2.4);bottom:calc(var(--u)*3);width:calc(var(--u)*11);height:calc(var(--u)*11);background:linear-gradient(#54c3ff,#1c7fe6);font-size:calc(var(--u)*1.9)}
+#b2{right:calc(var(--u)*14.4);bottom:calc(var(--u)*2.4);background:linear-gradient(#ff9a5c,#ef5a2a)}#b3{right:calc(var(--u)*12.4);bottom:calc(var(--u)*12.2);background:linear-gradient(#b58bff,#7b4fe0)}#b4{right:calc(var(--u)*2.8);bottom:calc(var(--u)*15.4);background:linear-gradient(#72d98a,#2ea556)}
+#ics{position:fixed;left:calc(var(--u)*1.2);top:calc(var(--u)*9.8);display:none;flex-direction:column;gap:calc(var(--u)*.7)}.playing #ics{display:flex}
+.ib{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);background:#ffffffd6;color:#1257a8;box-shadow:0 .25em .8em #0a2c5a33}.ib svg{width:56%;height:56%}
+.mute .sp{display:none}body:not(.mute) .sx{display:none}
+#joy{position:fixed;left:calc(var(--u)*3);bottom:calc(var(--u)*3);width:calc(var(--u)*17);height:calc(var(--u)*17);border-radius:50%;background:#ffffff40;border:.3em solid #ffffffa6;pointer-events:none;display:none}.playing.touch #joy{display:block}
+#joy i{position:absolute;left:28%;top:28%;width:44%;height:44%;border-radius:50%;background:linear-gradient(#fff,#bfe3ff);box-shadow:0 .3em .9em #0a2c5a55}
+#keys{position:fixed;left:calc(var(--u)*1.4);bottom:calc(var(--u)*1.4);background:#ffffffc9;border-radius:1em;padding:.5em .9em;font-size:calc(var(--u)*1.25);font-weight:700;pointer-events:none}.touch #keys{display:none!important}
+#p-end .card{padding:calc(var(--u)*2.4) calc(var(--u)*4.4)}#p-end img{height:calc(var(--u)*17);margin:calc(var(--u)*-1) 0 calc(var(--u)*-.6)}
+#r-s{display:flex;justify-content:center;gap:calc(var(--u)*1)}#r-s b{width:calc(var(--u)*5.4);height:calc(var(--u)*5.4);background:#c7d6e8;clip-path:polygon(50% 2%,62% 36%,98% 37%,69% 58%,80% 93%,50% 72%,20% 93%,31% 58%,2% 37%,38% 36%)}#r-s b.on{background:linear-gradient(#ffe26b,#ff9d1c);animation:pop .7s both}#r-s b:nth-child(2){animation-delay:.2s}#r-s b:nth-child(3){animation-delay:.4s}
+#r-m{font-size:calc(var(--u)*1.8);font-weight:700;margin:.6em 0}.st{display:flex;justify-content:center;gap:calc(var(--u)*3);font-size:calc(var(--u)*1.8);font-weight:700;margin-bottom:calc(var(--u)*1.8)}.st b{color:#e0671a;font-weight:900}.row.c{justify-content:center}
+@media (max-aspect-ratio:1/1){:root{--u:clamp(7px,1.9vw,16px)}#p-title{align-items:flex-end;padding:0 6vw 7vh;background:linear-gradient(0deg,#0b3a7ad0,#0b3a7a77 45%,transparent 62%)}#p-title>div{max-width:none}.how{grid-template-columns:repeat(2,1fr)}.how img{width:calc(var(--u)*21);height:calc(var(--u)*12)}#dock{top:auto;top:calc(var(--u)*8.4)}#dock i{width:calc(var(--u)*3.2);height:calc(var(--u)*3.2)}#ics{top:calc(var(--u)*14)}#msg{top:calc(var(--u)*14);white-space:normal;width:70vw;text-align:center}}
+.rb kbd,.ib kbd,#joy kbd{display:none;position:absolute;background:#fff;color:#1257a8;border:.14em solid #1257a8;border-radius:.45em;padding:.05em .5em;font-size:calc(var(--u)*1.35);line-height:1.35;white-space:nowrap;box-shadow:0 .12em 0 #0a2c5a55}
+.kb .rb kbd,.kb .ib kbd,.kb #joy kbd{display:block}.rb kbd{top:calc(var(--u)*-.7);left:50%;transform:translateX(-50%)}.ib{position:relative}.ib kbd{left:82%;top:50%;transform:translateY(-50%);font-size:calc(var(--u)*1.15)}
+#joy kbd:nth-of-type(1){top:-.7em;left:50%;transform:translateX(-50%)}#joy kbd:nth-of-type(2){left:-.6em;top:50%;transform:translateY(-50%)}#joy kbd:nth-of-type(3){bottom:-.7em;left:50%;transform:translateX(-50%)}#joy kbd:nth-of-type(4){right:-.6em;top:50%;transform:translateY(-50%)}
+#p-pick{align-items:center;padding-left:4vw;background:linear-gradient(90deg,#0b3a7ad9,#0b3a7a99 44%,transparent 62%)}#p-pick>div{width:min(50vw,calc(var(--u)*50))}#p-pick h2{color:#fff}
+#pks{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.8);margin:calc(var(--u)*.8) 0}#pks button{position:relative;background:#ffffffde;border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*.3) 0 calc(var(--u)*.6);border:.3em solid transparent;font-weight:900;font-size:calc(var(--u)*1.35);color:#123a75;transition:transform .12s}#pks img{display:block;width:78%;margin:0 auto;pointer-events:none}#pks button.on{border-color:#ffb52b;background:#fff6d8;transform:scale(1.05)}#pks button:disabled{opacity:.45;filter:grayscale(.8)}#pks button:disabled::after{content:'有人選了';position:absolute;inset:35% 0 auto;text-align:center;color:#fff;background:#123a75d9;font-size:.95em}
+#pkn{color:#fff;font-weight:900;font-size:calc(var(--u)*2.5);margin-bottom:calc(var(--u)*.9)}#pkn small{font-size:.62em;margin-left:.8em;opacity:.9}
+#p-music{align-items:center;justify-content:center;background:#0a2c5a99}#songs{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.8);margin:calc(var(--u)*1.2) 0 calc(var(--u)*1.5)}#songs button{background:#fff;border-radius:1em;padding:.75em 1.1em;font-weight:900;font-size:calc(var(--u)*1.55);color:#123a75;box-shadow:0 .15em .5em #0b3a7a26;border:.2em solid transparent}#songs button.on{border-color:#ffb52b;background:#fff3c4}
+#dock.many{flex-wrap:wrap;width:calc(var(--u)*43);justify-content:center;border-radius:calc(var(--u)*1.6)}#dock.many i{width:calc(var(--u)*3);height:calc(var(--u)*3)}
+@media (max-height:480px){#ics{flex-direction:row!important;gap:calc(var(--u)*1.2)}.ib kbd{left:50%;top:100%;transform:translate(-50%,-30%)}}
+@media (max-aspect-ratio:1/1){#p-pick{align-items:flex-end;padding:0 5vw 4vh;background:linear-gradient(0deg,#0b3a7ae6,#0b3a7ab0 56%,transparent 70%)}#p-pick>div{width:100%}#songs{grid-template-columns:repeat(2,1fr)}#dock.many{width:calc(var(--u)*40)}}
+</style></head><body>
+<canvas id="cv"></canvas><div id="pad"></div>
+<div id="joy"><i></i><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+<div id="dock"></div>
+<div id="num" class="hud">小果凍 <b id="nf">0</b> / <span id="ng">12</span><br>星星糖 <b id="nc">0</b> / 30</div>
+<div id="ics">
+<button class="ib" data-do="quit" aria-label="離開"><svg viewBox="0 0 24 24"><path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"/></svg></button>
+<button class="ib" data-do="how" aria-label="說明"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.1c-1 .6-1.5 1.200-1.500 2.400M12 18.500v.1"/></svg><kbd>H</kbd></button>
+<button class="ib" data-do="mute" aria-label="聲音"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6L7 10z"/><path class="sp" d="M15.500 9.500a4 4 0 0 1 0 5M18 7a7.500 7.500 0 0 1 0 10"/><path class="sx" d="M16 10l4 4M20 10l-4 4"/></svg><kbd>M</kbd></button>
+<button class="ib" data-do="music" aria-label="選音樂"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2.500v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="15.500" r="2.500"/></svg><kbd>B</kbd></button>
+<button class="ib" data-do="view" aria-label="換視角"><svg viewBox="0 0 24 24"><path d="M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z"/><circle cx="12" cy="12" r="2.600"/></svg><kbd>V</kbd></button>
+</div>
+<div class="hud">
+<button class="rb" id="b1" data-do="jump"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11.500L12 5l6 6.500"/></svg>跳<kbd>空白鍵</kbd></button>
+<button class="rb" id="b2" data-do="roar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.500"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11.500 11.500 0 0 0 0 16M20 4a11.500 11.500 0 0 1 0 16"/></svg>震波<kbd>F</kbd></button>
+<button class="rb" id="b3" data-do="shake"><svg viewBox="0 0 24 24"><path d="M3 9c2-3 4-3 6 0s4 3 6 0 4-3 6 0M3 16c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/></svg>抖抖<kbd>R</kbd></button>
+<button class="rb" id="b4" data-do="sit"><svg viewBox="0 0 24 24"><path d="M12 4v8M8.500 9L12 12.500 15.500 9M4 18c0-3 16-3 16 0s-16 3-16 0z"/></svg>坐下<kbd>C</kbd></button>
+</div>
+<div id="keys" class="hud"><kbd>W A S D</kbd> 走　<kbd>Shift</kbd> 跑　<kbd>空白鍵</kbd> 跳　<kbd>F</kbd> 震波　<kbd>R</kbd> 抖抖　<kbd>C</kbd> 坐下　<kbd>B</kbd> 選音樂</div>
+<div id="msg"></div><div id="cnt"></div>
+<section class="pg" id="p-title"><div><h1>波波隆<br>果凍島</h1><p>果凍大王的 12 隻小果凍走散了！<br>選一位夥伴逛遍甜點島，把牠們找回來。</p><div class="row"><button class="big" data-do="start" data-main>開始冒險</button><button class="big alt" data-do="music">選音樂</button><button class="big alt" data-do="quit">離開</button></div></div></section>
+<section class="pg" id="p-pick"><div><h2>選一位夥伴</h2><div id="pks"></div><div id="pkn"></div><div class="row"><button class="big" data-do="picked" data-main>就選牠！</button><button class="big alt" data-do="home">返回</button></div></div></section>
+<section class="pg" id="p-music"><div class="card"><h2>選一首音樂</h2><div id="songs"></div><button class="big" data-do="back" data-main>選好了</button></div></section>
+<section class="pg" id="p-play"></section>
+<section class="pg" id="p-how"><div class="card"><h2>怎麼玩</h2><div class="how">
+<div><img alt=""><b>到處走走</b><span>左邊搖桿或 <kbd>WASD</kbd>，拖曳畫面轉方向</span></div>
+<div><img alt=""><b>彈到布丁上</b><span>踩粉紅棉花糖，就會高高彈起</span></div>
+<div><img alt=""><b>震波破泡泡</b><span>靠近泡泡，按「震波」或 <kbd>F</kbd></span></div>
+<div><img alt=""><b>草叢在動？</b><span>靠近按「抖抖」或 <kbd>R</kbd>，叫牠出來</span></div>
+<div><img alt=""><b>碰到就跟上來</b><span>跟著黃色箭頭，找齊所有小果凍</span></div>
+<div><img alt=""><b>收集星星糖</b><span>15 顆兩顆星，25 顆三顆星</span></div>
+</div><button class="big" data-do="ready" data-main>我知道了，出發！</button></div></section>
+<section class="pg" id="p-end"><div class="card"><h2>小果凍全員到齊！</h2><img data-king alt=""><div id="r-s"><b></b><b></b><b></b></div><p id="r-m"></p><div class="st"><span>花了 <b id="r-t"></b></span><span>星星糖 <b id="r-c"></b></span></div><div class="row c"><button class="big" data-do="again" data-main>再玩一次</button><button class="big alt" data-do="home">回標題</button><button class="big alt" data-do="quit">離開</button></div></div></section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="three.min.js"></script><script src="models.js?v=20261223a"></script><script src="net.js?v=20261223a"></script><script src="game.js?v=20261223a"></script>
+</body></html>

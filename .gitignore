@@ -8,3 +8,5 @@
 !.gitignore
 !version.txt
 !draw/version.txt
+!jelly/
+!jelly/**
