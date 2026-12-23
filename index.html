@@ -92,7 +92,7 @@ footer{text-align:center;color:#9fb6c8;font-weight:700;padding-bottom:30px;font-
 /* 勇者航海學院：所有平板學習內容的總入口。面積工坊留在原網址（舊 QR code 與連結都能用）。
    老師控制台用「同一個分頁」開啟，勇者 RPG 開過來的連線（window.opener）才會保留，結算時可以一鍵發放勇者幣。
    新增一個學習內容：在 .grid 加一張 .mod 卡（插圖放 img/card_*.webp），老師控制台加一個開房間連結。 */
-const VER = '20261223b';   // 發布時同步改 version.txt：平板打開主頁時有新版會自動重新載入
+const VER = '20261223c';   // 發布時同步改 version.txt：平板打開主頁時有新版會自動重新載入
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(), u = new URL(location.href); if (/^[\w.-]{4,20}$/.test(v) && v !== VER && u.searchParams.get('v') !== v) { u.searchParams.set('v', v); location.replace(u.href); } }).catch(() => { });
 document.getElementById('ft').textContent = '版本 ' + VER;
 // 學生用的平板不需要看到老師控制台：網址帶 ?teacher、從勇者 RPG 開啟，或這台開過老師房間才顯示
