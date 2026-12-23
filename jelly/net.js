@@ -33,6 +33,8 @@
     else { room = null; $('#nst').textContent = '老師還沒開房間，請等一下……'; b.style.display = 'none'; }
   }
   function seats() { const used = new Set((room.players || []).map(p => p.s)); $('#seats').innerHTML = Object.keys(room.teams).map(Number).sort((a, b) => room.mode === 'team' ? room.teams[a] - room.teams[b] || a - b : a - b).map(s => `<button data-seat="${s}" class="${used.has(s) ? 'in' : ''}" style="--c:${room.mode === 'team' ? TC[room.teams[s]] || '#2a7fd0' : '#2a7fd0'}">${pet(s)}<b>${s}</b>${esc(tt(s))}${room.mode === 'team' ? `<br>第 ${room.teams[s]} 組` : ''}</button>`).join(''); g.show('seat'); }
+  // 選座號、等待開始時，每 6 秒更新一次：誰已經加入、稱號和出戰寵物換了沒
+  setInterval(async () => { const a = !!$('#p-seat.on'), w = !!$('#p-wait.on'); if (!room || !(a || w) || ask) return; const n = await rpc('jelly_open_room', { p_code: room.code }); if (!n || !room || n.code !== room.code) return; const k = JSON.stringify([n.titles, n.players.map(p => p.s)]); if (k === room._k) return; room.titles = n.titles; room.players = n.players; room.teams = n.teams; room._k = k; if ($('#p-seat.on')) seats(); else if (me && $('#p-wait.on')) wait(); }, 6000);
   let ask = null; const confirm2 = t => new Promise(r => { $('#ask p').innerHTML = t; $('#ask').classList.add('on'); ask = v => { $('#ask').classList.remove('on'); r(v); }; });
   async function join(h, force, silent) {
     const r = await rpc('jelly_join', { p_code: room.code, p_seat: me.seat, p_device: device(), p_hero: h, p_force: force }); if (!r) return false;

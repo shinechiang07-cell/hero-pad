@@ -60,7 +60,7 @@ body:not(.playing) #dock{display:none!important}
 #dock.many{flex-wrap:wrap;width:calc(var(--u)*43);justify-content:center;border-radius:calc(var(--u)*1.6)}#dock.many i{width:calc(var(--u)*3);height:calc(var(--u)*3)}
 @media (max-height:480px){#ics{flex-direction:row!important;gap:calc(var(--u)*1.2)}.ib kbd{left:50%;top:100%;transform:translate(-50%,-30%)}.pg .card{padding-top:10px!important;padding-bottom:10px!important}#p-how h2{display:none}#p-how .how{margin:0 0 6px!important;gap:6px!important}#p-how .how img{height:22vh!important;object-fit:cover}#p-end h2{margin:0!important}#p-end [data-king]{height:22vh!important}#p-end p,#p-end .st{margin:4px 0!important}.pg .card .big{padding-top:8px!important;padding-bottom:8px!important}}
 @media (max-aspect-ratio:1/1){#p-pick{align-items:flex-end;padding:0 5vw 4vh;background:linear-gradient(0deg,#0b3a7ae6,#0b3a7ab0 56%,transparent 70%)}#p-pick>div{width:100%}#songs{grid-template-columns:repeat(2,1fr)}#dock.many{width:calc(var(--u)*40)}}
-</style><script>fetch('../version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(), u = new URL(location.href); if (/^[\w.-]{4,20}$/.test(v) && v !== '20261223d' && u.searchParams.get('v') !== v) { u.searchParams.set('v', v); location.replace(u.href); } }).catch(() => {});</script></head><body>
+</style><script>fetch('../version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(), u = new URL(location.href); if (/^[\w.-]{4,20}$/.test(v) && v !== '20261223e' && u.searchParams.get('v') !== v) { u.searchParams.set('v', v); location.replace(u.href); } }).catch(() => {});</script></head><body>
 <canvas id="cv"></canvas><div id="pad"></div>
 <div id="joy"><i></i><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
 <div id="dock"></div>
@@ -93,5 +93,5 @@ body:not(.playing) #dock{display:none!important}
 <div><img alt=""><b>撿星星糖和勇者幣</b><span>25 顆就有三顆星，找齊後還能撿</span></div>
 </div><button class="big" data-do="ready" data-main>我知道了，出發！</button></div></section>
 <section class="pg" id="p-end"><div class="card"><h2>小果凍全員到齊！</h2><img data-king alt=""><div id="r-s"><b></b><b></b><b></b></div><p id="r-m"></p><div class="st"><span>花了 <b id="r-t"></b></span><span>星星糖 <b id="r-c"></b></span><span>勇者幣 <b id="r-k"></b></span></div><div class="row c"><button class="big" data-do="look" id="more">繼續找星星糖、勇者幣</button><button class="big" data-do="again" data-main>再玩一次</button><button class="big alt" data-do="home">回標題</button><button class="big alt" data-do="quit">離開</button></div></div></section>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="three.min.js"></script><script src="models.js?v=20261223d"></script><script src="net.js?v=20261223d"></script><script src="game.js?v=20261223d"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="three.min.js"></script><script src="models.js?v=20261223e"></script><script src="net.js?v=20261223e"></script><script src="game.js?v=20261223e"></script>
 </body></html>
