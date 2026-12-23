@@ -21,7 +21,7 @@ select{font:inherit;font-size:17px;border:3px solid var(--navy);border-radius:12
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 /* 老師大螢幕：開房間、分組、開始／結束、看每一組在哪裡。分組只有座號，沒有姓名。改分組會記在這台電腦 */
-const V = '20261223a', sb = supabase.createClient('https://zabwwnugehripvoysgkg.supabase.co', 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR', { auth: { persistSession: false }, global: { fetch: (u, o = {}) => fetch(u, { ...o, signal: o.signal || (AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined) }) } });
+const V = '20261223b', sb = supabase.createClient('https://zabwwnugehripvoysgkg.supabase.co', 'sb_publishable_tE0bFfXDSdd_zvLfxesq-Q__QwRv9BR', { auth: { persistSession: false }, global: { fetch: (u, o = {}) => fetch(u, { ...o, signal: o.signal || (AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined) }) } });
 const $ = s => document.querySelector(s), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
 const DEF = [[3, 4, 6, 7, 26], [2, 13, 27, 29, 31], [1, 5, 8, 21, 25], [10, 11, 23, 32, 33], [9, 12, 22, 24, 28, 30]], defT = () => { const o = {}; DEF.forEach((L, i) => L.forEach(s => { o[s] = i + 1; })); return o; };
 const TC = ['#7b8794', '#e8553d', '#2a7fd0', '#25a55f', '#d98706', '#8a55d6'], HC = ['#2f8dff', '#5cc8ff', '#e0962a', '#e77fa6', '#7fb8e8', '#e23b3b', '#1c3678'], HN = ['波波隆', 'Q版波波隆', '噗丁丁', '圓滾滾大王', '堆堆', '轟轟', '小峰助教'];
