@@ -73,11 +73,11 @@ footer{text-align:center;color:#9fb6c8;font-weight:700;padding-bottom:30px;font-
       <div class="pic" style="background-image:url(img/card_draw.webp)"></div>
       <div class="body"><span class="tag">全科・看圖猜</span><h3><img src="img/ico_palette.png" alt="">勇者畫畫猜</h3>
       <p>自己畫一張圖、自己出題（中文或英文），再讓全班看圖猜！</p><span class="go">出航</span></div></a>
-    <a class="mod" href="jelly/?v=20261225f">
+    <a class="mod" href="jelly/?v=20261225g">
       <div class="pic" style="background-image:url(img/card_jelly.webp)"></div>
       <div class="body"><span class="tag">3D 探索・全班合作</span><h3><img src="img/ico_star.png" alt="">波波隆果凍島</h3>
       <p>選一位夥伴登上甜點島，和同組、全班一起把走散的小果凍找回來！</p><span class="go">出航</span></div></a>
-    <a class="mod" href="boat/?v=20261225f">
+    <a class="mod" href="boat/?v=20261225g">
       <div class="pic" style="background-image:url(img/card_boat.webp)"></div>
       <div class="body"><span class="tag">3D 競速・同組比賽</span><h3><img src="img/ico_flag.png" alt="">港灣極速快艇</h3>
       <p>選快艇、選駕駛，撞寶箱拿道具！可以自己練習，也能隨機分組，和同學同場競速。</p><span class="go">出航</span></div></a>
@@ -86,8 +86,8 @@ footer{text-align:center;color:#9fb6c8;font-weight:700;padding-bottom:30px;font-
     <div><div class="sec"><img src="img/ico_captain.png" alt="">老師控制台</div><div class="tbtns">
       <a href="https://shinechiang07-cell.github.io/math5-area/#teacher"><img src="img/ico_ruler.png" alt="">面積工坊・開房間</a>
       <a href="draw/#teacher"><img src="img/ico_palette.png" alt="">勇者畫畫猜・開房間</a>
-      <a href="jelly/teacher.html?v=20261225f"><img src="img/ico_star.png" alt="">波波隆果凍島・開房間</a>
-      <a href="boat/teacher.html?v=20261225f"><img src="img/ico_flag.png" alt="">港灣極速快艇・開房間</a></div>
+      <a href="jelly/teacher.html?v=20261225g"><img src="img/ico_star.png" alt="">波波隆果凍島・開房間</a>
+      <a href="boat/teacher.html?v=20261225g"><img src="img/ico_flag.png" alt="">港灣極速快艇・開房間</a></div>
       <p class="tip">從勇者 RPG 大廳的「勇者航海學院」按鈕打開時，結算可以一鍵把勇者幣發到勇者 RPG。<br>這一區學生看不到（只有從勇者 RPG 開啟、網址加 ?teacher，或這台開過老師房間才會出現）。</p></div>
     <div class="qr"><div id="qr"></div>學生掃這裡進主頁</div>
   </section>
@@ -97,7 +97,7 @@ footer{text-align:center;color:#9fb6c8;font-weight:700;padding-bottom:30px;font-
 /* 勇者航海學院：所有平板學習內容的總入口。面積工坊留在原網址（舊 QR code 與連結都能用）。
    老師控制台用「同一個分頁」開啟，勇者 RPG 開過來的連線（window.opener）才會保留，結算時可以一鍵發放勇者幣。
    新增一個學習內容：在 .grid 加一張 .mod 卡（插圖放 img/card_*.webp），老師控制台加一個開房間連結。 */
-const VER = '20261225f';   // 發布時同步改 version.txt：平板打開主頁時有新版會自動重新載入
+const VER = '20261225g';   // 發布時同步改 version.txt：平板打開主頁時有新版會自動重新載入
 fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(), u = new URL(location.href); if (/^[\w.-]{4,20}$/.test(v) && v !== VER && u.searchParams.get('v') !== v) { u.searchParams.set('v', v); location.replace(u.href); } }).catch(() => { });
 document.getElementById('ft').textContent = '版本 ' + VER;
 // 學生用的平板不需要看到老師控制台：網址帶 ?teacher、從勇者 RPG 開啟，或這台開過老師房間才顯示
