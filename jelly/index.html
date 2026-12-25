@@ -81,7 +81,8 @@ body:not(.playing) #dock{display:none!important}
 @media (min-height:481px) and (min-aspect-ratio:1/1){#ics{top:calc(var(--u)*11.8);gap:calc(var(--u)*.35)}}
 @media (max-height:480px) and (min-aspect-ratio:1/1){#p-pick{--u:7.3px}}
 .how{grid-template-columns:repeat(4,minmax(calc(var(--u)*19.6),1fr))}.how img{width:100%!important}@media (max-aspect-ratio:1/1){.how{grid-template-columns:repeat(2,minmax(calc(var(--u)*21),1fr))}}
-</style><script>fetch('../version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(), u = new URL(location.href); if (/^[\w.-]{4,20}$/.test(v) && v !== '20261225b' && u.searchParams.get('v') !== v) { u.searchParams.set('v', v); location.replace(u.href); } }).catch(() => {});</script></head><body>
+.how .hq{position:relative}.how .hq u{position:absolute;text-decoration:none;font-weight:900;color:#fff;display:grid;place-items:center;width:calc(var(--u)*2.5);height:calc(var(--u)*2.5);font-size:calc(var(--u)*1.5);border-radius:50%;box-shadow:0 .12em 0 #0003,0 0 0 .12em #fff;background:#ef5a2a;left:36%;top:9%}.how .hq u:nth-of-type(2){background:#1c7fe6;left:52%}.how .hq u:nth-of-type(3){background:#2ea556;left:68%}.how .hq u:nth-of-type(4){background:#8a55d6;left:84%}
+</style><script>fetch('../version.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = t.trim(), u = new URL(location.href); if (/^[\w.-]{4,20}$/.test(v) && v !== '20261225c' && u.searchParams.get('v') !== v) { u.searchParams.set('v', v); location.replace(u.href); } }).catch(() => {});</script></head><body>
 <canvas id="cv"></canvas><div id="pad"></div>
 <div id="joy"><i></i><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
 <div id="dock"></div>
@@ -103,20 +104,20 @@ body:not(.playing) #dock{display:none!important}
 </div>
 <div id="keys" class="hud"><kbd>W A S D</kbd> 走　<kbd>Shift</kbd> 跑　<kbd>空白鍵</kbd> 跳　<kbd>F</kbd> 震波　<kbd>R</kbd> 抖抖　<kbd>E</kbd> 技能　<kbd>Q</kbd> 大招　<kbd>C</kbd> 坐下　<kbd>B</kbd> 選音樂</div>
 <div id="msg"></div><div id="cnt"></div><div id="ult"><i></i><div><em></em><b></b></div></div>
-<section class="pg" id="p-title"><div><h1>波波隆<br>果凍島</h1><p>果凍大王的 12 隻小果凍走散了！<br>選一位夥伴逛遍甜點島，把牠們找回來。</p><div class="row"><button class="big" data-do="start" data-main>開始冒險</button><button class="big alt" data-do="music">選音樂</button><button class="big alt" data-do="quit">離開</button></div></div></section>
+<section class="pg" id="p-title"><div><h1>波波隆<br>果凍島</h1><p>果凍大王的 12 隻小果凍走散了！<br>找到牠們、答對三題，就能把牠們救回來。</p><div class="row"><button class="big" data-do="start" data-main>開始冒險</button><button class="big alt" data-do="music">選音樂</button><button class="big alt" data-do="quit">離開</button></div></div></section>
 <section class="pg" id="p-pick"><div><h2>選一位夥伴</h2><div id="pks"></div><div id="pkn"></div><div class="row"><button class="big" data-do="picked" data-main>就選牠！</button><button class="big alt" data-do="home">返回</button></div></div></section>
 <section class="pg" id="p-music"><div class="card"><h2>選一首音樂</h2><div id="songs"></div><button class="big" data-do="back" data-main>選好了</button></div></section>
 <section class="pg" id="p-play"></section>
 <section class="pg" id="p-how"><div class="card"><h2>怎麼玩</h2><div class="how">
-<div><img alt=""><b>到處走走</b><span>左邊搖桿或 <kbd>WASD</kbd>，拖曳畫面轉方向</span></div>
+<div><img alt=""><b>到處走走</b><span>搖桿或 <kbd>WASD</kbd>，跟著黃色箭頭找小果凍</span></div>
 <div><img alt=""><b>彈到布丁上</b><span>踩粉紅棉花糖，就會高高彈起</span></div>
 <div><img alt=""><b>震波破泡泡</b><span>靠近泡泡，按「震波」或 <kbd>F</kbd></span></div>
 <div><img alt=""><b>草叢在動？</b><span>靠近按「抖抖」或 <kbd>R</kbd>，叫牠出來</span></div>
-<div><img alt=""><b>碰到就跟上來</b><span>跟著黃色箭頭，找齊所有小果凍</span></div>
+<div class="hq"><img alt=""><u>A</u><u>B</u><u>C</u><u>D</u><b>答對三題才能解救</b><span>碰到小果凍就出題，答錯會再換一題</span></div>
 <div><img alt=""><b>撿星星糖和勇者幣</b><span>25 顆就有三顆星，找齊後還能撿</span></div>
 <div><img alt=""><b>趕跑搗蛋泡泡怪</b><span>牠會偷星星糖！按「技能」或 <kbd>E</kbd></span></div>
 <div><img alt="" id="how-u"><b>能量滿了放大招</b><span>撿糖 +1、打怪 +2，按「大招」或 <kbd>Q</kbd></span></div>
 </div><button class="big" data-do="ready" data-main>我知道了，出發！</button></div></section>
-<section class="pg" id="p-end"><div class="card"><h2>小果凍全員到齊！</h2><img data-king alt=""><div id="r-s"><b></b><b></b><b></b></div><p id="r-m"></p><div class="st"><span>花了 <b id="r-t"></b></span><span>星星糖 <b id="r-c"></b></span><span>勇者幣 <b id="r-k"></b></span></div><div class="row c"><button class="big" data-do="look" id="more">繼續找星星糖、勇者幣</button><button class="big" data-do="again" data-main>再玩一次</button><button class="big alt" data-do="home">回標題</button><button class="big alt" data-do="quit">離開</button></div></div></section>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="three.min.js"></script><script src="models.js?v=20261225b"></script><script src="art.js?v=20261225b"></script><script src="net.js?v=20261225b"></script><script src="game.js?v=20261225b"></script>
+<section class="pg" id="p-end"><div class="card"><h2>小果凍全員到齊！</h2><img data-king alt=""><div id="r-s"><b></b><b></b><b></b></div><p id="r-m"></p><div class="st"><span>花了 <b id="r-t"></b></span><span>答對 <b id="r-q"></b> 題</span><span>星星糖 <b id="r-c"></b></span><span>勇者幣 <b id="r-k"></b></span></div><div class="row c"><button class="big" data-do="look" id="more">繼續找星星糖、勇者幣</button><button class="big" data-do="again" data-main>再玩一次</button><button class="big alt" data-do="home">回標題</button><button class="big alt" data-do="quit">離開</button></div></div></section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="three.min.js"></script><script src="models.js?v=20261225c"></script><script src="art.js?v=20261225c"></script><script src="quiz.js?v=20261225c"></script><script src="net.js?v=20261225c"></script><script src="game.js?v=20261225c"></script>
 </body></html>
