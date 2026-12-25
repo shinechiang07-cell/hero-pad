@@ -6,13 +6,13 @@ const BW = (() => {
 
   /* ---------- 讀 Blender 模型 ---------- */
   const M = {};   // M.bt0 = { p: geometry, w: … }
-  (() => {
-    const K = window.BOAT_PK, b = atob(K.d), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); window.BOAT_PK = null;
+  ['BOAT_PK', 'BOAT_DR'].forEach(nm => {
+    const K = window[nm], b = atob(K.d), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); window[nm] = null;
     K.h.forEach(h => { const g = new T.BufferGeometry(), n = h.v * 3, P = new Uint16Array(u.buffer, h.o[0], n), N = new Int8Array(u.buffer, h.o[1], n), Q = new Uint8Array(u.buffer, h.o[2], n), p = new Float32Array(n), q = new Float32Array(n), c = new Float32Array(n);
       for (let i = 0; i < n; i++) { p[i] = h.lo[i % 3] + P[i] * h.s[i % 3]; q[i] = N[i] / 127; c[i] = (Q[i] / 255) ** 2; }
       g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(q, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setIndex(new T.BufferAttribute(h.b ? new Uint32Array(u.buffer, h.o[3], h.i) : new Uint16Array(u.buffer, h.o[3], h.i), 1));
       const [a, m] = h.n.split('__'); (M[a] = M[a] || {})[m] = g; });
-  })();
+  });
 
   /* ---------- 無縫雜訊貼圖 ---------- */
   const SZ = 256;
