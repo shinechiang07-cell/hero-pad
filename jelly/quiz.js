@@ -1,3 +1,18 @@
+/* 沒有題庫時的備用題：五年級上學期數學，數字隨機。波波隆果凍島、港灣極速快艇共用（兩邊的 build_html.py 會一起包進去） */
+window.MATHGEN = (() => {
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), P = L => L[R(0, L.length - 1)], gcd = (a, b) => b ? gcd(b, a % b) : a, lcm = (a, b) => a / gcd(a, b) * b;
+  const mk = (p, a, W, e) => { const o = [String(a)]; W.map(String).forEach(w => { if (!o.includes(w) && o.length < 4) o.push(w); }); for (let k = 1; o.length < 4; k++) { const w = String((parseFloat(a) || 1) + k); if (!o.includes(w)) o.push(w); } for (let i = 3; i > 0; i--) { const j = R(0, i); [o[i], o[j]] = [o[j], o[i]]; } return { s: '數學', p, o, c: o.indexOf(String(a)), e, k: p }; }, fr = (a, b) => { const g = gcd(a, b); return b / g === 1 ? `${a / g}` : `${a / g}/${b / g}`; };
+  const GEN = [
+    () => { const g = P([4, 6, 8, 9, 12]), a = P([2, 3, 4]), b = P([5, 7]); return mk(`${g * a} 和 ${g * b} 的最大公因數是多少？`, g, [g / (g % 2 ? 3 : 2), g * a, g * 2, g + 1], `${g * a}＝${g}×${a}，${g * b}＝${g}×${b}，所以最大公因數是 ${g}。`); },
+    () => { const [a, b] = P([[4, 6], [6, 8], [6, 9], [8, 12], [9, 12], [10, 15], [5, 8]]), l = lcm(a, b); return mk(`${a} 和 ${b} 的最小公倍數是多少？`, l, [a * b === l ? l * 2 : a * b, l / 2, l + a, gcd(a, b)], `${a} 和 ${b} 都能整除的最小整數是 ${l}。`); },
+    () => { const [b, d] = P([[2, 3], [3, 4], [4, 6], [2, 5], [3, 5]]), a = 1, c = R(1, d - 1), l = lcm(b, d), x = a * l / b + c * l / d; return mk(`${a}/${b} ＋ ${c}/${d} ＝？`, fr(x, l), [`${a + c}/${b + d}`, `${a + c}/${l}`, fr(x + 1, l), fr(Math.max(1, x - 1), l)], `先通分成分母 ${l}：${a * l / b}/${l} ＋ ${c * l / d}/${l} ＝ ${x}/${l}${fr(x, l) === `${x}/${l}` ? '' : `，約分後是 ${fr(x, l)}`}。`); },
+    () => { const [a, b] = P([[1, 2], [2, 3], [3, 4], [2, 5], [3, 5], [5, 6]]), k = P([3, 4, 6, 8]); return mk(`把 ${a * k}/${b * k} 約成最簡分數，是多少？`, `${a}/${b}`, [`${a}/${b * 2}`, `${a + 1}/${b + 1}`, `${b}/${a}`, `${a * k}/${b}`], `分子和分母同時除以 ${k}，得到 ${a}/${b}。`); },
+    () => { const b = 2 * R(3, 9), h = R(5, 12); return mk(`三角形的底是 ${b} 公分、高是 ${h} 公分，面積是多少平方公分？`, b * h / 2, [b * h, b + h, b * h / 2 + h, (b + h) * 2], `底×高÷2＝${b}×${h}÷2＝${b * h / 2}（平方公分）。`); },
+    () => { const a = R(4, 9), b = a + 2 * R(1, 4), h = 2 * R(2, 6); return mk(`梯形的上底 ${a} 公分、下底 ${b} 公分、高 ${h} 公分，面積是多少平方公分？`, (a + b) * h / 2, [(a + b) * h, a * b, b * h, (a + b) * h / 2 + a], `（上底＋下底）×高÷2＝（${a}＋${b}）×${h}÷2＝${(a + b) * h / 2}（平方公分）。`); },
+    () => { const a = R(12, 38), b = R(4, 9), c = R(3, 8); return mk(`${a} ＋ ${b} × ${c} ＝？`, a + b * c, [(a + b) * c, a + b + c, a * b + c, a + b * c + 10], `先乘後加：${b}×${c}＝${b * c}，${a}＋${b * c}＝${a + b * c}。`); },
+    () => { const s = P([15, 20, 25, 40]), k = R(4, 6), mi = R(2, 4), T = (mi * 60 + s) * k; const f = x => `${Math.floor(x / 60)} 分 ${x % 60} 秒`; return mk(`跑操場一圈要 ${mi} 分 ${s} 秒，用同樣的速度跑 ${k} 圈，要多久？`, f(T), [f(T + 60), f(T - 60), f(T + 20), f(T - 40)], `${mi} 分 ${s} 秒×${k}＝${mi * k} 分 ${s * k} 秒，再換算成 ${f(T)}。`); }];
+  return () => P(GEN)();
+})();
 /* 波波隆果凍島・答題解救（老師 2026-12-25：每救一隻小果凍，要答對三題）。單機版、航海學院版共用
    - 碰到小果凍就跳出答題卡，累計答對 3 題才救得走；答錯不扣東西，看完正解和解析再換一題
    - 答錯的題目過 4 題會再出現一次；同一場不重複出題；各科輪流出
@@ -27,19 +42,9 @@ window.JELLY_QUIZ = G => {
   document.body.insertAdjacentHTML('beforeend', '<div id="qz" role="dialog"></div>');
   const E = $('#qz'); let bank = [], used = new Set(), retry = [], asked = 0, last = '', ok = 0, n = 0, have = 0, m = null, q = null, st = '', t0 = 0, tid = 0, fresh = false;
 
-  /* ---------- 沒有題庫時的備用題：五年級上學期數學，數字隨機 ---------- */
-  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), P = L => L[R(0, L.length - 1)], gcd = (a, b) => b ? gcd(b, a % b) : a, lcm = (a, b) => a / gcd(a, b) * b;
-  const mk = (p, a, W, e) => { const o = [String(a)]; W.map(String).forEach(w => { if (!o.includes(w) && o.length < 4) o.push(w); }); for (let k = 1; o.length < 4; k++) { const w = String((parseFloat(a) || 1) + k); if (!o.includes(w)) o.push(w); } for (let i = 3; i > 0; i--) { const j = R(0, i); [o[i], o[j]] = [o[j], o[i]]; } return { s: '數學', p, o, c: o.indexOf(String(a)), e, k: p }; }, fr = (a, b) => { const g = gcd(a, b); return b / g === 1 ? `${a / g}` : `${a / g}/${b / g}`; };
-  const GEN = [
-    () => { const g = P([4, 6, 8, 9, 12]), a = P([2, 3, 4]), b = P([5, 7]); return mk(`${g * a} 和 ${g * b} 的最大公因數是多少？`, g, [g / (g % 2 ? 3 : 2), g * a, g * 2, g + 1], `${g * a}＝${g}×${a}，${g * b}＝${g}×${b}，所以最大公因數是 ${g}。`); },
-    () => { const [a, b] = P([[4, 6], [6, 8], [6, 9], [8, 12], [9, 12], [10, 15], [5, 8]]), l = lcm(a, b); return mk(`${a} 和 ${b} 的最小公倍數是多少？`, l, [a * b === l ? l * 2 : a * b, l / 2, l + a, gcd(a, b)], `${a} 和 ${b} 都能整除的最小整數是 ${l}。`); },
-    () => { const [b, d] = P([[2, 3], [3, 4], [4, 6], [2, 5], [3, 5]]), a = 1, c = R(1, d - 1), l = lcm(b, d), x = a * l / b + c * l / d; return mk(`${a}/${b} ＋ ${c}/${d} ＝？`, fr(x, l), [`${a + c}/${b + d}`, `${a + c}/${l}`, fr(x + 1, l), fr(Math.max(1, x - 1), l)], `先通分成分母 ${l}：${a * l / b}/${l} ＋ ${c * l / d}/${l} ＝ ${x}/${l}${fr(x, l) === `${x}/${l}` ? '' : `，約分後是 ${fr(x, l)}`}。`); },
-    () => { const [a, b] = P([[1, 2], [2, 3], [3, 4], [2, 5], [3, 5], [5, 6]]), k = P([3, 4, 6, 8]); return mk(`把 ${a * k}/${b * k} 約成最簡分數，是多少？`, `${a}/${b}`, [`${a}/${b * 2}`, `${a + 1}/${b + 1}`, `${b}/${a}`, `${a * k}/${b}`], `分子和分母同時除以 ${k}，得到 ${a}/${b}。`); },
-    () => { const b = 2 * R(3, 9), h = R(5, 12); return mk(`三角形的底是 ${b} 公分、高是 ${h} 公分，面積是多少平方公分？`, b * h / 2, [b * h, b + h, b * h / 2 + h, (b + h) * 2], `底×高÷2＝${b}×${h}÷2＝${b * h / 2}（平方公分）。`); },
-    () => { const a = R(4, 9), b = a + 2 * R(1, 4), h = 2 * R(2, 6); return mk(`梯形的上底 ${a} 公分、下底 ${b} 公分、高 ${h} 公分，面積是多少平方公分？`, (a + b) * h / 2, [(a + b) * h, a * b, b * h, (a + b) * h / 2 + a], `（上底＋下底）×高÷2＝（${a}＋${b}）×${h}÷2＝${(a + b) * h / 2}（平方公分）。`); },
-    () => { const a = R(12, 38), b = R(4, 9), c = R(3, 8); return mk(`${a} ＋ ${b} × ${c} ＝？`, a + b * c, [(a + b) * c, a + b + c, a * b + c, a + b * c + 10], `先乘後加：${b}×${c}＝${b * c}，${a}＋${b * c}＝${a + b * c}。`); },
-    () => { const s = P([15, 20, 25, 40]), k = R(4, 6), mi = R(2, 4), T = (mi * 60 + s) * k; const f = x => `${Math.floor(x / 60)} 分 ${x % 60} 秒`; return mk(`跑操場一圈要 ${mi} 分 ${s} 秒，用同樣的速度跑 ${k} 圈，要多久？`, f(T), [f(T + 60), f(T - 60), f(T + 20), f(T - 40)], `${mi} 分 ${s} 秒×${k}＝${mi * k} 分 ${s * k} 秒，再換算成 ${f(T)}。`); }];
-  const spare = () => { let x; for (let i = 0; i < 30; i++) { x = P(GEN)(); if (!used.has(x.k)) break; } return x; };
+  /* 沒有題庫時的備用題：3d/lib/mathgen.js（和快艇共用） */
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), P = L => L[R(0, L.length - 1)];
+  const spare = () => { let x; for (let i = 0; i < 30; i++) { x = MATHGEN(); if (!used.has(x.k)) break; } return x; };
   /* 抽題：到期的錯題優先 → 換一個科目 → 這一科還沒出過的題目 */
   function pickQ() {
     const i = retry.findIndex(r => r.at <= asked); if (i >= 0) { const r = retry.splice(i, 1)[0]; return { ...r.q, again: 1 }; } if (!bank.length) return spare();
@@ -57,7 +62,7 @@ window.JELLY_QUIZ = G => {
 <div class="os">${q.o.map((o, i) => `<button data-qk="${i}" class="${String(o).length > 14 ? 'l' : ''} ${done ? i === q.c ? 'ok' : i === a ? 'no' : 'dm' : ''}"><i>${LT[i]}</i><span>${esc(o)}</span></button>`).join('')}</div><div class="ft ${f[0]}"><div>${f[1]}</div>${f[2]}</div>${done && a === q.c ? `<div class="cf">${Array.from({ length: st === 'win' ? 34 : 16 }, (_, i) => { const w = i * 2.4, r = (st === 'win' ? 26 : 15) + i % 5 * 3; return `<i style="--c:${['#ffd23a', '#ff7a94', '#5cc8ff', '#8fce4b', '#b58bff'][i % 5]};--x:calc(var(--u)*${(Math.cos(w) * r * 1.4).toFixed(1)});--y:calc(var(--u)*${(Math.sin(w) * r).toFixed(1)})"></i>`; }).join('')}</div>` : ''}</div>`;
   }
   function answer(k) {
-    if (st !== 'ask' || now() - t0 < 450 || !q.o[k]) return; q.a = k; n++; clearTimeout(tid); const good = k === q.c; if (good) { ok++; have++; } else retry.push({ q: { ...q, a: undefined }, at: asked + 4 }); st = good ? have >= NEED ? 'win' : 'right' : 'wrong'; t0 = now(); draw(good);
+    if (st !== 'ask' || now() - t0 < 450 || !q.o[k]) return; q.a = k; n++; clearTimeout(tid); const good = k === q.c; if (good) { ok++; have++; } else retry.push({ q: { ...q, a: undefined }, at: asked + 4 }); st = good ? have >= NEED ? 'win' : 'right' : 'wrong'; if (G.answered && bank.length) G.answered(q, k, Math.round((now() - t0) / 100) / 10); t0 = now(); draw(good);
     if (st === 'win') { SND.play('burst'); SND.play('ready'); tid = setTimeout(free, 1900); } else if (good) { SND.play('right', have); tid = setTimeout(go, 2200 + Math.min(60, (q.e || '').length) * 55); } else { SND.play('wrong'); tid = setTimeout(() => { const b = E.querySelector('[data-qz=next]'); if (b) b.disabled = false; }, 1400); }
   }
   function go() { if (st === 'right' || (st === 'wrong' && now() - t0 > 1350)) { clearTimeout(tid); SND.play('ui'); next(); } }
@@ -70,7 +75,7 @@ window.JELLY_QUIZ = G => {
     key(e) { const k = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (k) answer(k[1] - 1); else if (e.code === 'Enter') go(); else if (e.code === 'Escape' && st === 'ask') later(); else if (e.code === 'KeyM') G.DO.mute(); },
     taken(x) { if (m === x) hide(); },
     stop: hide, reset() { hide(); used.clear(); retry = []; asked = ok = n = have = 0; },
-    set(L) { bank = (Array.isArray(L) ? L : []).filter(x => x && x.p && Array.isArray(x.o) && x.o.length > 1 && x.o.length < 5 && x.c >= 0 && x.c < x.o.length).map(x => ({ s: String(x.s || '題目'), p: String(x.p), o: x.o.map(String), c: +x.c, e: String(x.e || ''), k: String(x.p) })); if (bank.length < 12) bank = []; },
+    set(L) { bank = (Array.isArray(L) ? L : []).filter(x => x && x.p && Array.isArray(x.o) && x.o.length > 1 && x.o.length < 5 && x.c >= 0 && x.c < x.o.length).map(x => ({ s: String(x.s || '題目'), p: String(x.p), o: x.o.map(String), c: +x.c, e: String(x.e || ''), k: String(x.p), id: x.id })); if (bank.length < 12) bank = []; },
     get on() { return !!m; }, get m() { return m; }, get st() { return st; }, get q() { return q; }, get ok() { return ok; }, get n() { return n; }, get have() { return have; }, get size() { return bank.length; }
   };
 };
