@@ -37,13 +37,13 @@ window.BOAT_QUIZ = G => {
   }
   const done = () => C.every(c => c.a != null);
   function draw() {
-    const two = C.length > 1, all = done(); $('#qzb').className = 'box' + (two ? ' two' : ''); $('#qzb').innerHTML = `<h2>賽前答題<small>答對了，就帶一個道具出發！</small></h2><div class="qg">${C.map((c, i) => { const q = c.q, on = c.a == null, ok = c.a === q.c, w = c.it && G.WP[c.it]; return `<section class="qc ${on ? '' : 'dn'}" style="--sc:${BG[q.s] || '#4a6a94'};--pc:${c.col || '#ff7a14'}"><div class="qh">${c.img ? `<img src="${esc(c.img)}" alt="">` : ''}<span>${esc(c.name)}</span><em>${esc(q.s)}</em></div><div class="qp ${q.p.length > (two ? 40 : 62) ? 'l' : ''}"><span>${esc(q.p)}</span></div>
+    const two = C.length > 1, all = done(); $('#qzb').className = 'box' + (two ? ' two' : ''); $('#qzb').innerHTML = `<h2>${O.title || '賽前答題'}<small>${O.sub || '答對了，就帶一個道具出發！'}</small></h2><div class="qg">${C.map((c, i) => { const q = c.q, on = c.a == null, ok = c.a === q.c, w = c.it && G.WP[c.it]; return `<section class="qc ${on ? '' : 'dn'}" style="--sc:${BG[q.s] || '#4a6a94'};--pc:${c.col || '#ff7a14'}"><div class="qh">${c.img ? `<img src="${esc(c.img)}" alt="">` : ''}<span>${esc(c.name)}</span><em>${esc(q.s)}</em></div><div class="qp ${q.p.length > (two ? 40 : 62) ? 'l' : ''}"><span>${esc(q.p)}</span></div>
 <div class="qo">${q.o.map((o, k) => `<button data-qk="${i}:${k}" class="${String(o).length > (two ? 11 : 17) ? 'l' : ''} ${on ? '' : k === q.c ? 'ok' : k === c.a ? 'no' : 'dm'}"><i>${LT[k]}</i><span>${esc(o)}</span></button>`).join('')}</div>
 <div class="qf ${!on && ok ? 'g' : ''}">${on ? '' : ok ? `<img src="${G.icon(c.it)}" alt=""><div><b>答對了！帶著「${w.n}」出發</b><br>${esc(w.d)}${q.e ? `<br>${esc(q.e)}` : ''}</div>` : `<div><b>正解是 ${LT[q.c]}：${esc(q.o[q.c])}</b><br>${q.e ? esc(q.e) : '記住這一題，下次就會了！'}</div>`}</div></section>`; }).join('')}</div><div class="bt">${all ? '' : `<button data-qz="skip">${O.skip}</button>`}<button class="go" data-qz="go" ${all ? '' : 'disabled'}>${O.lob ? '' : ic('flag')}${O.ok}</button></div>`;
   }
   function answer(i, k) { const c = C[i]; if (!c || c.a != null || performance.now() - t0 < 400 || !c.q.o[k]) return; c.a = k; const ok = k === c.q.c; if (ok) c.it = O.item(i); SND.play(ok ? 'sup' : 'empty'); if (ok) SND.play('got'); O.rec && O.rec(i, c.q, k, Math.round((performance.now() - t0) / 100) / 10); if (O.lob && O.got) O.got(c.it || null); draw(); }
   const close = () => { const o = O, L = C.map(c => c.it || null); O = null; C = []; return [o, L]; };
-  function end() { if (!O) return; const [o, L] = close(); o.done(L); }
+  function end() { if (!O) return; const full = done(), [o, L] = close(); o.done(L, full); }
   document.addEventListener('pointerdown', e => { if (!O) return; const b = e.target.closest('[data-qk]'); if (b) { e.preventDefault(); SND.on(); const [i, k] = b.dataset.qk.split(':'); answer(+i, +k); } });
   document.addEventListener('click', e => { const b = O && e.target.closest('[data-qz]'); if (!b || b.disabled) return; e.stopPropagation(); SND.on(); SND.play('click'); end(); }, true);
   /* 鍵盤：一個人按 1～4；兩個人時左邊按 1～4、右邊按數字鍵盤 1～4 */
