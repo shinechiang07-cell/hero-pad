@@ -13,15 +13,15 @@ window.MATHGEN = (() => {
     () => { const s = P([15, 20, 25, 40]), k = R(4, 6), mi = R(2, 4), T = (mi * 60 + s) * k; const f = x => `${Math.floor(x / 60)} 分 ${x % 60} 秒`; return mk(`跑操場一圈要 ${mi} 分 ${s} 秒，用同樣的速度跑 ${k} 圈，要多久？`, f(T), [f(T + 60), f(T - 60), f(T + 20), f(T - 40)], `${mi} 分 ${s} 秒×${k}＝${mi * k} 分 ${s * k} 秒，再換算成 ${f(T)}。`); }];
   return () => P(GEN)();
 })();
-/* 港灣極速快艇・賽前答題（老師 2026-12-25）：出發前答 1 題，答對帶一個道具出發，答錯看完正解照樣出發，不會打斷比賽。單機版、航海學院版共用
+/* 港灣極速快艇・賽前答題（老師 2026-12-25；12-26 改 2 題）：出發前答 2 題，答對一題帶一個道具、兩題都對帶兩個（四人組隊：舵手、動力手各 1 題），答錯看完正解照樣出發，不會打斷比賽。單機版、航海學院版共用
    題目：勇者RPG 目前啟用中的題庫（單機由 js/boat3d.js 送進來；連線由老師頁放進房間）。沒有題庫時用 3d/lib/mathgen.js 的五年級數學
-   兩個人玩時左右各一題，各答各的 */
+   兩個人玩時左右各答各的 */
 window.BOAT_QUIZ = G => {
   const { $, esc, ic, SND } = G, BG = { 國語: '#d8432c', 數學: '#1d6fc4', 社會: '#b0670a', 健康: '#1c8a4d', 品德素養: '#c03a78', 生活常識: '#7446c2' }, LT = 'ABCD', P = L => L[Math.floor(Math.random() * L.length)];
   document.head.insertAdjacentHTML('beforeend', `<style>
 #qzb{width:min(1240px,95vw);--f:min(2.05vw,3.7vh)}#qzb.two{width:min(1700px,97vw);--f:min(1.55vw,3.5vh)}#qzb h2{margin:0;font-size:calc(var(--f)*1.35)}#qzb h2 small{display:block;font-size:.62em;font-weight:700;color:#bcd6ef;margin-top:.15em}
 .qg{display:grid;gap:calc(var(--f)*1);grid-template-columns:1fr;min-height:0}.two .qg{grid-template-columns:1fr 1fr}.qc{--sc:#ff7a14;display:flex;flex-direction:column;gap:calc(var(--f)*.5);background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.16);border-top:5px solid var(--pc,#ff7a14);border-radius:18px;padding:calc(var(--f)*.7) calc(var(--f)*.9);min-width:0;text-align:left}
-.qh{display:flex;align-items:center;gap:.6em;font-size:calc(var(--f)*.8);font-weight:900}.qh img{width:2em;height:2em;object-fit:contain}.qh em{margin-left:auto;font-style:normal;background:var(--sc);border-radius:99px;padding:.14em .95em}
+.qh{display:flex;align-items:center;gap:.6em;font-size:calc(var(--f)*.8);font-weight:900}.qh img{width:2em;height:2em;object-fit:contain}.qh .qi{margin-left:auto;display:flex;gap:.35em}.qh .qi u{display:grid;place-items:center;width:2.1em;height:2.1em;border-radius:.6em;border:2px dashed rgba(255,255,255,.42);text-decoration:none}.qh .qi u.h{border:2px solid #ffd24a;background:rgba(255,176,40,.35)}.qh .qi img{width:1.75em;height:1.75em}.qh em{font-style:normal;background:var(--sc);border-radius:99px;padding:.14em .95em}
 .qp{background:#f7fbff;color:#0d2c4c;border-radius:14px;padding:.55em .8em;font-size:var(--f);font-weight:900;line-height:1.42;min-height:4.4em;display:flex;align-items:center}.qp.l{font-size:calc(var(--f)*.82);min-height:5.3em}
 .qo{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--f)*.45)}.qo button{display:flex;align-items:center;gap:.6em;text-align:left;min-height:2.9em;padding:.3em .7em;border-radius:13px;background:linear-gradient(#1f5c94,#123f6c);border:2px solid #4d90cf;font-size:calc(var(--f)*.9);font-weight:900;line-height:1.25;transition:transform .1s}.qo button.l{font-size:calc(var(--f)*.72)}.qo i{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:#ff7a14;font-style:normal}.qo button:active{transform:scale(.97)}
 .qc.dn .qo button{pointer-events:none}.qo .ok{background:linear-gradient(#2fae5f,#1c7f42);border-color:#9dffbf;animation:qk .45s}.qo .no{background:#7c3428;border-color:#ff9a7a}.qo .dm{opacity:.42}@keyframes qk{40%{transform:scale(1.05)}}
@@ -35,22 +35,23 @@ window.BOAT_QUIZ = G => {
     if (!bank.length) { let q; for (let i = 0; i < 30; i++) { q = MATHGEN(); if (!used.has(q.k)) break; } used.add(q.k); return q; }
     let F = bank.filter(q => !used.has(q.k)); if (!F.length) { used.clear(); F = bank; } const S = [...new Set(F.map(q => q.s))], s = P(S.length > 1 ? S.filter(x => x !== last) : S), q = P(F.filter(x => x.s === s)); last = s; used.add(q.k); return q;
   }
-  const done = () => C.every(c => c.a != null);
+  const done = () => C.every(c => c.a != null), more = () => O.no < O.n;
   function draw() {
-    const two = C.length > 1, all = done(); $('#qzb').className = 'box' + (two ? ' two' : ''); $('#qzb').innerHTML = `<h2>${O.title || '賽前答題'}<small>${O.sub || '答對了，就帶一個道具出發！'}</small></h2><div class="qg">${C.map((c, i) => { const q = c.q, on = c.a == null, ok = c.a === q.c, w = c.it && G.WP[c.it]; return `<section class="qc ${on ? '' : 'dn'}" style="--sc:${BG[q.s] || '#4a6a94'};--pc:${c.col || '#ff7a14'}"><div class="qh">${c.img ? `<img src="${esc(c.img)}" alt="">` : ''}<span>${esc(c.name)}</span><em>${esc(q.s)}</em></div><div class="qp ${q.p.length > (two ? 40 : 62) ? 'l' : ''}"><span>${esc(q.p)}</span></div>
+    const two = C.length > 1, all = done(); $('#qzb').className = 'box' + (two ? ' two' : ''); $('#qzb').innerHTML = `<h2>${O.title || `賽前答題　第 ${O.at + O.no}／${O.at + O.n} 題`}<small>${O.sub || '答對一題拿一個道具，兩題都對就帶兩個出發！'}</small></h2><div class="qg">${C.map((c, i) => { const q = c.q, on = c.a == null, ok = c.a === q.c, it = c.its[c.its.length - 1], w = it && G.WP[it]; return `<section class="qc ${on ? '' : 'dn'}" style="--sc:${BG[q.s] || '#4a6a94'};--pc:${c.col || '#ff7a14'}"><div class="qh">${c.img ? `<img src="${esc(c.img)}" alt="">` : ''}<span>${esc(c.name)}</span><span class="qi">${[0, 1].map(j => c.its[j] ? `<u class="h"><img src="${G.icon(c.its[j])}" alt="${G.WP[c.its[j]].n}"></u>` : '<u></u>').join('')}</span><em>${esc(q.s)}</em></div><div class="qp ${q.p.length > (two ? 40 : 62) ? 'l' : ''}"><span>${esc(q.p)}</span></div>
 <div class="qo">${q.o.map((o, k) => `<button data-qk="${i}:${k}" class="${String(o).length > (two ? 11 : 17) ? 'l' : ''} ${on ? '' : k === q.c ? 'ok' : k === c.a ? 'no' : 'dm'}"><i>${LT[k]}</i><span>${esc(o)}</span></button>`).join('')}</div>
-<div class="qf ${!on && ok ? 'g' : ''}">${on ? '' : ok ? `<img src="${G.icon(c.it)}" alt=""><div><b>答對了！帶著「${w.n}」出發</b><br>${esc(w.d)}${q.e ? `<br>${esc(q.e)}` : ''}</div>` : `<div><b>正解是 ${LT[q.c]}：${esc(q.o[q.c])}</b><br>${q.e ? esc(q.e) : '記住這一題，下次就會了！'}</div>`}</div></section>`; }).join('')}</div><div class="bt">${all ? '' : `<button data-qz="skip">${O.skip}</button>`}<button class="go" data-qz="go" ${all ? '' : 'disabled'}>${O.lob ? '' : ic('flag')}${O.ok}</button></div>`;
+<div class="qf ${!on && ok ? 'g' : ''}">${on ? '' : ok ? `<img src="${G.icon(it)}" alt=""><div><b>答對了！拿到「${w.n}」</b><br>${esc(w.d)}${q.e ? `<br>${esc(q.e)}` : ''}</div>` : `<div><b>正解是 ${LT[q.c]}：${esc(q.o[q.c])}</b><br>${q.e ? esc(q.e) : '記住這一題，下次就會了！'}</div>`}</div></section>`; }).join('')}</div><div class="bt">${all ? '' : `<button data-qz="skip">${O.no > 1 && !O.lob ? '不答了，直接出發' : O.skip}</button>`}<button class="go" data-qz="go" ${all ? '' : 'disabled'}>${all && more() ? '下一題' : (O.lob ? '' : ic('flag')) + O.ok}</button></div>`;
   }
-  function answer(i, k) { const c = C[i]; if (!c || c.a != null || performance.now() - t0 < 400 || !c.q.o[k]) return; c.a = k; const ok = k === c.q.c; if (ok) c.it = O.item(i); SND.play(ok ? 'sup' : 'empty'); if (ok) SND.play('got'); O.rec && O.rec(i, c.q, k, Math.round((performance.now() - t0) / 100) / 10); if (O.lob && O.got) O.got(c.it || null); draw(); }
-  const close = () => { const o = O, L = C.map(c => c.it || null); O = null; C = []; return [o, L]; };
-  function end() { if (!O) return; const full = done(), [o, L] = close(); o.done(L, full); }
+  function answer(i, k) { const c = C[i]; if (!c || c.a != null || performance.now() - t0 < 400 || !c.q.o[k]) return; c.a = k; const ok = k === c.q.c; if (ok) c.its.push(O.item(i, c.its)); SND.play(ok ? 'sup' : 'empty'); if (ok) SND.play('got'); O.rec && O.rec(i, c.q, k, Math.round((performance.now() - t0) / 100) / 10); if (O.lob && O.got) O.got([...c.its]); draw(); }
+  const close = () => { const o = O, L = C.map(c => c.its); O = null; C = []; return [o, L]; };
+  function next() { C.forEach(c => { c.q = pick(); c.a = null; }); O.no++; t0 = performance.now(); draw(); }
+  function end() { if (!O) return; if (done() && more()) return next(); const full = done(), [o, L] = close(); o.done(L, full); }
   document.addEventListener('pointerdown', e => { if (!O) return; const b = e.target.closest('[data-qk]'); if (b) { e.preventDefault(); SND.on(); const [i, k] = b.dataset.qk.split(':'); answer(+i, +k); } });
   document.addEventListener('click', e => { const b = O && e.target.closest('[data-qz]'); if (!b || b.disabled) return; e.stopPropagation(); SND.on(); SND.play('click'); end(); }, true);
   /* 鍵盤：一個人按 1～4；兩個人時左邊按 1～4、右邊按數字鍵盤 1～4 */
   addEventListener('keydown', e => { if (!O || e.repeat) return; const k = /^(Digit|Numpad)([1-4])$/.exec(e.code); if (k) answer(C.length > 1 && k[1] === 'Numpad' ? 1 : 0, k[2] - 1); else if (e.code === 'Enter' && done()) end(); else return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
   return {
-    /* o：who [{name,img,col}]、item(i) 答對給哪個道具、rec(i,q,k,sec) 記錄作答、done(道具陣列)、lob＝在連線等待畫面 */
-    ask(o) { O = Object.assign({ ok: '出發！', skip: '不答題，直接出發' }, o); C = o.who.map(w => ({ ...w, q: pick(), a: null })); t0 = performance.now(); draw(); G.show('qz'); },
+    /* o：who [{name,img,col}]、n 要答幾題、at 之前已經答過幾題、item(i, 已經有的道具) 答對給哪個道具、rec(i,q,k,sec) 記錄作答、done(每個人的道具清單)、lob＝在連線等待畫面 */
+    ask(o) { O = Object.assign({ ok: '出發！', skip: '不答題，直接出發', n: 2, at: 0 }, o, { no: 1 }); C = o.who.map(w => ({ ...w, q: pick(), a: null, its: [...(w.have || [])] })); t0 = performance.now(); draw(); G.show('qz'); },
     set(L) { bank = (Array.isArray(L) ? L : []).filter(x => x && x.p && Array.isArray(x.o) && x.o.length > 1 && x.o.length < 5 && x.c >= 0 && x.c < x.o.length).map(x => ({ id: x.id, s: String(x.s || '題目'), p: String(x.p), o: x.o.map(String), c: +x.c, e: String(x.e || ''), k: String(x.p) })); if (bank.length < 12) bank = []; },
     cancel() { if (O) close(); }, get on() { return !!O; }, get cur() { return C; }, get size() { return bank.length; }
   };
